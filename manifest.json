@@ -1,0 +1,13 @@
+{
+  "name": "小言的 2027 总台",
+  "short_name": "2027总台",
+  "description": "方向 → 动作 → 反馈，照着做就行",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5EFE2",
+  "theme_color": "#223A35",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

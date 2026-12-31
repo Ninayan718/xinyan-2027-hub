@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="2027总台">
+<meta name="theme-color" content="#223A35">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<title>小言的 2027 总台</title>
+<style>
+:root{
+  --ink:#223A35; --brick:#C1442E; --paper:#F5EFE2; --card:#FFFDF8;
+  --line:#E5DCCB; --soft:#8A8577; --body:#3E4844;
+  --green-bg:#E7F0E9; --coral-bg:#FAECE7; --amber-bg:#FAF1DF;
+  --ok:#2E7D5B;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--paper);color:var(--ink)}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.65;font-size:14px;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 24px}
+h1{font-size:22px;font-weight:800;letter-spacing:.5px}
+h2{font-size:17px;font-weight:800;margin-bottom:10px}
+h3{font-size:14px;font-weight:700;margin:18px 0 8px}
+p{margin:6px 0}
+.note{font-size:11.5px;color:var(--soft);line-height:1.55}
+.hl{color:var(--brick);font-weight:700}
+
+.top{padding:14px 0 6px}
+.top .kick{display:inline-block;background:var(--ink);color:var(--paper);font-size:10.5px;letter-spacing:2px;padding:4px 11px;border-radius:99px}
+.top .sub{color:var(--soft);font-size:12px;margin-top:6px}
+.rule{width:44px;height:3px;background:var(--brick);border-radius:2px;margin:12px 0}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 15px 13px;margin:12px 0}
+.card h4{font-size:14px;font-weight:700;margin-bottom:5px}
+.card p{font-size:12.5px;color:var(--body)}
+
+.sechead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 4px}
+.sechead h2{margin:0}
+.sechead .tag{font-size:11px;color:var(--brick);letter-spacing:1px;font-weight:600}
+
+/* 日期条 */
+.datebar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.datebar .d{font-size:15px;font-weight:700}
+.datebar .w{font-size:12px;color:var(--soft)}
+.datebar input[type=date]{border:none;background:transparent;color:var(--ink);font-size:12px;font-family:inherit;padding:4px}
+
+/* 动作项 */
+.act{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.act:last-child{border-bottom:none}
+.chk{flex:0 0 26px;width:26px;height:26px;border:2px solid var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:transparent;transition:.12s;margin-top:1px}
+.chk.on{background:var(--brick);border-color:var(--brick);color:#fff}
+.act .info{flex:1}
+.act .nm{font-size:14px;font-weight:700}
+.act .ds{font-size:11.5px;color:var(--soft);margin-top:2px}
+.act .tool{display:inline-block;font-size:10.5px;color:var(--ink);background:var(--paper);border-radius:6px;padding:1px 7px;margin-top:4px}
+.act .badge{font-size:10px;color:var(--brick);border:1px solid var(--brick);border-radius:6px;padding:0 6px;margin-left:6px;font-weight:600;vertical-align:middle}
+
+/* 反馈框 */
+textarea,input[type=text],input[type=number],select{
+  width:100%;font-family:inherit;font-size:13px;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;
+}
+textarea:focus,input:focus,select:focus{border-color:var(--brick)}
+textarea{resize:vertical;min-height:66px;line-height:1.6}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-family:inherit;font-weight:600;cursor:pointer}
+.btn.brick{background:var(--brick)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row .btn{flex:0 0 auto}
+
+/* 方向卡 */
+.dir{border-radius:14px;padding:14px 15px;margin:10px 0;border:1px solid var(--line)}
+.dir.green{background:var(--green-bg)} .dir.coral{background:var(--coral-bg)} .dir.amber{background:var(--amber-bg)}
+.dir .tag{font-size:11px;color:var(--soft);letter-spacing:1px;font-weight:600}
+.dir .nm{font-size:16px;font-weight:800;margin:2px 0 8px}
+.dir .ln{font-size:12.5px;color:var(--body);margin:4px 0}
+.dir .ln b{color:var(--ink)}
+
+/* 数字卡 */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 12px 11px}
+.mcard .nm{font-size:12px;color:var(--soft)}
+.mcard .val{font-size:24px;font-weight:800;margin:2px 0}
+.mcard .val small{font-size:12px;font-weight:600;color:var(--soft)}
+.mcard .goal{font-size:11px;color:var(--soft)}
+.bar{background:#EAE3D3;border-radius:99px;height:7px;margin:8px 0 3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brick);border-radius:99px;transition:.2s}
+.bar i.ok{background:var(--ok)}
+.mcard .pct{font-size:11px;color:var(--soft)}
+.mcard .inp{display:flex;gap:6px;margin-top:8px}
+.mcard .inp input{padding:6px 8px;font-size:12px}
+.mcard .inp .btn{padding:6px 10px;font-size:11px}
+
+/* 图表 */
+.chartbox{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0}
+.chartbox svg{width:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--soft);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+/* 季度 / 表格 */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin:10px 0}
+.qcard.now{border-color:var(--brick);border-width:1.5px}
+.qcard .qh{display:flex;align-items:center;gap:8px}
+.qcard .qtag{background:var(--ink);color:var(--paper);font-size:11px;font-weight:700;padding:2px 9px;border-radius:6px}
+.qcard.now .qtag{background:var(--brick)}
+.qcard .qtitle{font-size:14px;font-weight:700}
+.qcard ul{margin:8px 0 0 0;padding-left:18px}
+.qcard li{font-size:12.5px;color:var(--body);margin:3px 0}
+
+.list{list-style:none;padding:0;margin:8px 0}
+.list li{font-size:12.5px;color:var(--body);padding:8px 0 8px 22px;position:relative;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:none}
+.list.x li::before{content:"✕";position:absolute;left:2px;color:var(--brick);font-weight:800}
+.risks .ri{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin:8px 0}
+.risks .ri .r{font-size:13px;font-weight:700}
+.risks .ri .s{font-size:11.5px;color:var(--soft);margin:3px 0}
+.risks .ri .p{font-size:12.5px;color:var(--body)}
+
+/* 回看 */
+.summ{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.summ .s{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 8px;text-align:center}
+.summ .s .n{font-size:22px;font-weight:800;color:var(--brick)}
+.summ .s .l{font-size:11px;color:var(--soft);margin-top:2px}
+.heat{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.heat .cell{width:22px;height:22px;border-radius:5px;background:#EAE3D3;font-size:9px;color:var(--soft);display:flex;align-items:center;justify-content:center}
+.heat .cell.on{background:var(--brick);color:#fff}
+.heat .cell.part{background:#E7A896;color:#fff}
+.feed{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:8px 0}
+.feed .fd{font-size:11px;color:var(--brick);font-weight:700}
+.feed .ft{font-size:12.5px;color:var(--body);margin-top:3px;white-space:pre-wrap}
+.empty{text-align:center;color:var(--soft);font-size:12px;padding:24px 10px}
+
+/* 页签 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:50}
+.tabbar .tb{flex:1;text-align:center;color:var(--soft);font-size:11px;cursor:pointer;padding:2px 0}
+.tabbar .tb .ic{font-size:19px;line-height:1.2;display:block}
+.tabbar .tb.on{color:var(--brick);font-weight:700}
+.view{display:none} .view.on{display:block}
+
+.ending{background:var(--ink);color:var(--paper);border-radius:16px;padding:22px 20px;margin:16px 0}
+.ending h2{color:var(--paper)}
+.ending li{font-size:13.5px;font-weight:600;margin:9px 0 9px 20px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:99px;font-size:12px;z-index:99;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <span class="kick">小言 · 2027 总台</span>
+    <div class="sub" id="subtitle"></div>
+    <div class="rule"></div>
+  </div>
+
+  <!-- 今日 -->
+  <div class="view on" id="v-today">
+    <div class="datebar">
+      <div><div class="d" id="today-date"></div><div class="w" id="today-week"></div></div>
+      <input type="date" id="date-pick" title="切换日期 / 补记">
+    </div>
+    <div class="sechead"><h2>今天做这些</h2><span class="tag" id="today-prog"></span></div>
+    <div class="card" style="padding:2px 14px" id="today-acts"></div>
+
+    <div class="sechead"><h2>一句话反馈</h2><span class="tag">只写一句也算</span></div>
+    <div class="card">
+      <textarea id="note-input" placeholder="今天哪件事往前走了一点点？或者卡在哪？随便写一句…"></textarea>
+      <div class="row" style="margin-top:8px;justify-content:flex-end">
+        <button class="btn brick sm" id="note-save">存下这句</button>
+      </div>
+    </div>
+    <p class="note">只做一项也算没断 · 断了不算断 · 这里只留痕，不打分不惩罚</p>
+  </div>
+
+  <!-- 看板 -->
+  <div class="view" id="v-board">
+    <div class="sechead"><h2>关键数字</h2><span class="tag" id="quarter-now"></span></div>
+    <div class="mgrid" id="metric-grid"></div>
+    <p class="note">每个数字取最近一次录入值。库存/体重越低越好；净利目标随当前季度自动切换。</p>
+
+    <div class="sechead"><h2>趋势</h2><span class="tag" id="trend-tag"></span></div>
+    <div class="chartbox">
+      <select id="trend-metric" style="margin-bottom:8px"></select>
+      <div id="trend-chart"></div>
+      <div class="legend" id="trend-legend"></div>
+    </div>
+
+    <div class="sechead"><h2>三大方向</h2><span class="tag">对照执行</span></div>
+    <div id="dir-list"></div>
+
+    <div class="sechead"><h2>季度战役</h2><span class="tag">每季只盯 3 件事</span></div>
+    <div id="quarter-list"></div>
+  </div>
+
+  <!-- 安排 -->
+  <div class="view" id="v-plan">
+    <div class="sechead"><h2>每日 / 每周动作</h2><span class="tag">复用已有工具</span></div>
+    <div class="card" id="plan-acts"></div>
+
+    <div class="sechead"><h2>不做清单</h2><span class="tag">比做清单更重要</span></div>
+    <div class="card" style="padding:6px 15px"><ul class="list x" id="plan-donts"></ul></div>
+
+    <div class="sechead"><h2>风险预案</h2><span class="tag">出事不慌</span></div>
+    <div class="risks" id="plan-risks"></div>
+
+    <div class="ending">
+      <h2>2027 年度三句话</h2>
+      <ul id="plan-ending"></ul>
+    </div>
+  </div>
+
+  <!-- 回看 -->
+  <div class="view" id="v-review">
+    <div class="sechead"><h2>这段时间</h2><span class="tag">2027 全年</span></div>
+    <div class="summ" id="summ"></div>
+
+    <div class="sechead"><h2>最近 35 天打卡</h2><span class="tag">橘色=全做 · 浅橘=做了一部分</span></div>
+    <div class="card"><div class="heat" id="heat"></div><p class="note" id="heat-note"></p></div>
+
+    <div class="sechead"><h2>反馈回看</h2><span class="tag">最近的在前面</span></div>
+    <div id="feed"></div>
+
+    <div class="sechead"><h2>数据备份</h2><span class="tag">换手机前记得导出</span></div>
+    <div class="card">
+      <div class="row">
+        <button class="btn sm" id="btn-export">导出备份</button>
+        <button class="btn ghost sm" id="btn-import">导入恢复</button>
+        <input type="file" id="file-import" accept=".json" style="display:none">
+      </div>
+      <p class="note" style="margin-top:8px">数据只存在这台设备的浏览器里，不上传。换机或清缓存前先导出。</p>
+    </div>
+  </div>
+
+</div>
+
+<nav class="tabbar">
+  <div class="tb on" data-v="today"><span class="ic">◉</span>今日</div>
+  <div class="tb" data-v="board"><span class="ic">▤</span>看板</div>
+  <div class="tb" data-v="plan"><span class="ic">☰</span>安排</div>
+  <div class="tb" data-v="review"><span class="ic">↺</span>回看</div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* 2027 目标总台 · 静态内容（忠实于年度总结报告，数字均标注口径） */
+const CONTENT = {
+  title: '小言的 2027 总台',
+  subtitle: '方向 → 动作 → 反馈，照着做就行',
+
+  // 三大方向
+  directions: [
+    {
+      id: 'money', tag: '方向一 · 钱', name: '清到 0 · 从亏到稳', color: 'green',
+      goal: '库存 359 → 0；月净利向 3 万爬坡（12-12 自定的北极星）',
+      path: 'Q1 ≥3,000 → Q2 ≥8,000 → Q3 ≥12,000 → Q4 冲 15,000+',
+      method: '每周二周报核算 → 三源诊断 → 单变量调广告（先否定→再降价→最后关停）'
+    },
+    {
+      id: 'name', tag: '方向二 · 名', name: '立起来 · 先练命中', color: 'coral',
+      goal: '双号周更，不追粉丝；质量看「30 天中位阅读 ≥300」',
+      path: '「小言在路上」周更视频 ≥45 期；「小言的爱与成长」周更 1~2 篇，主攻「把乱账讲清楚」',
+      method: '星球/陪跑推迟到 Q3 决策点：净增关注≥100 且有人主动问才开'
+    },
+    {
+      id: 'self', tag: '方向三 · 己', name: '稳得住 · 不透支', color: 'amber',
+      goal: '年底 105 斤（月降≤2 斤健康线）；日记覆盖 ≥80%',
+      path: '漏了不算断；儿子的成长书每月顺手攒一章，不设 KPI；股息池照常自动跑',
+      method: '不节食、不算卡路里，按慢慢瘦「三不」；全年不新增交易系统'
+    }
+  ],
+
+  // 季度战役
+  quarters: [
+    { q: 'Q1', title: '定型 + 攻坚', items: ['库存 ≤150，月净利 ≥3,000', '双账号周更节奏跑满 12 周', '「第一笔钱」系列 4 条视频发完'], profitTarget: 3000, stockTarget: 150 },
+    { q: 'Q2', title: '见钱 + 见人', items: ['月净利 ≥8,000，库存 ≤80', '4 月底数据校准：中位阅读<200 只改选题不改频率', '尝试第一件低成本实物（纸质记录本）'], profitTarget: 8000, stockTarget: 80 },
+    { q: 'Q3', title: '收网 + 放大', items: ['库存 ≤50，月净利 ≥12,000', '星球/陪跑决策点（净增≥100 且有人问才开）', '旺季前固化内容排期'], profitTarget: 12000, stockTarget: 50 },
+    { q: 'Q4', title: '清零 + 收官', items: ['库存 = 0，月净利冲 15,000+', '成长书 2027 卷打印成册', '年度复盘 + 2028 规划'], profitTarget: 15000, stockTarget: 0 }
+  ],
+
+  // 每日动作（每天出现）
+  dailyActions: [
+    { id: 'diary', name: '三行日记', desc: '【瞬间】【我试的一个小动作】【结果／还没看】', tool: '今日记录 jinri-jilu' },
+    { id: 'slim', name: '慢慢瘦保底 1 项', desc: '饭后走 10 分钟就算数，只做一项也没断', tool: '慢慢瘦 / 轻盈日记' },
+    { id: 'lihen', name: '留痕两下（可选）', desc: '通勤／等电梯，记情境 + 余味', tool: '留痕' }
+  ],
+
+  // 每周动作（按星期几出现，0=周日 ... 6=周六）
+  weeklyActions: [
+    { id: 'report', name: '周报核算', desc: '上传周报 → 核算 → 一页行动清单', tool: '亚马逊工作台', days: [2] },
+    { id: 'review', name: '10 分钟周复盘', desc: '看「今天往哪条线走了吗」', tool: '今日记录·周复盘', days: [0] },
+    { id: 'try', name: '一个周末小尝试', desc: '兴趣探索，不算 KPI', tool: '12-07 项目照旧', days: [0, 6] }
+  ],
+
+  // 关键数字
+  metrics: [
+    { id: 'stock', name: '剩余库存', unit: '件', start: 359, target: 0, lowerBetter: true, hint: '359 → 0，进度以工作台最新数据为准' },
+    { id: 'profit', name: '本月净利', unit: '元', start: 0, target: 3000, lowerBetter: false, dynamicTarget: true, hint: '目标按当前季度自动切换，北极星 3 万/月' },
+    { id: 'read', name: '30天中位阅读', unit: '次', start: 0, target: 300, lowerBetter: false, hint: '双号 30 天累计阅读中位数 ≥300' },
+    { id: 'weight', name: '体重', unit: '斤', start: 121, target: 105, lowerBetter: true, hint: '起点可在看板改；月降 ≤2 斤为健康线' }
+  ],
+
+  // 不做清单
+  donts: [
+    '不新增任何月费订阅工具（Sif / H10 / 优麦云类）',
+    '不做需要资质认证的事，不承诺结果的课程收费',
+    '不在笔记／评论里贴站外链接（导流高风险）',
+    '不写老公儿子的具体事件（11-24 定的隐私边界）',
+    '数据差时禁止加更「发泄式补偿」，只允许改选题',
+    '不新开第 26 个工具，除非先停掉一个旧的'
+  ],
+
+  // 风险预案
+  risks: [
+    { risk: '现金流吃紧', signal: '连续 3 个月月净利 <2,000 且库存下降 <30%', plan: '重估清仓策略（降价加速／换渠道清），不硬扛；清仓是止损不是面子' },
+    { risk: '数据低迷自我怀疑', signal: '连续 4 周单篇阅读 <100', plan: '只允许带 30 天窗口复盘选题，禁止发「我是不是不适合」的结论' },
+    { risk: '健康反弹', signal: '月降 >2 斤或出现节食冲动', plan: '回慢慢瘦「三不」原则；PCOS 减脂慢就是快' },
+    { risk: '家庭时间被挤占', signal: '一周 3 天以上 23 点后还在发内容', plan: '自动降档：内容周更改双周更，优先还给出觉和儿子' }
+  ],
+
+  // 年度三句话
+  ending: [
+    '先清到 0，再谈从 0 到 1',
+    '信任是副产品，记录是主产品',
+    '多来几个三分钟——但每个三分钟，都落在同一条线上'
+  ]
+};
+
+</script>
+<script>
+/* 小言的 2027 总台 · 交互逻辑（零依赖，localStorage） */
+const KEY = 'xy-2027-hub-v1';
+let S = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.days) return o;
+    }
+  } catch (e) {}
+  return { days: {}, cfg: { weightStart: 121 } };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+function day(k) {
+  if (!S.days[k]) S.days[k] = { checks: {}, note: '', metrics: {} };
+  const d = S.days[k];
+  if (!d.checks) d.checks = {};
+  if (!d.metrics) d.metrics = {};
+  return d;
+}
+function todayKey() {
+  const d = new Date();
+  return fmt(d);
+}
+function fmt(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function parseKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+const WK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+function esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* 当前季度 */
+function curQuarter(k) {
+  const m = parseKey(k).getMonth() + 1;
+  return Math.ceil(m / 3) - 1; // 0..3
+}
+function quarterObj(k) { return CONTENT.quarters[curQuarter(k)]; }
+
+/* 某指标的目标（净利随季度切换） */
+function targetOf(m, k) {
+  if (m.dynamicTarget) return quarterObj(k).profitTarget;
+  if (m.id === 'weight') return S.cfg.weightStart || 121;
+  return m.target;
+}
+
+/* 取某指标最近一次录入：{val, key} */
+function latestMetric(id) {
+  const keys = Object.keys(S.days).filter(k => S.days[k].metrics && S.days[k].metrics[id] != null && S.days[k].metrics[id] !== '').sort();
+  if (!keys.length) return null;
+  const last = keys[keys.length - 1];
+  return { val: Number(S.days[last].metrics[id]), key: last };
+}
+function metricHistory(id) {
+  return Object.keys(S.days)
+    .filter(k => S.days[k].metrics && S.days[k].metrics[id] != null && S.days[k].metrics[id] !== '')
+    .sort()
+    .map(k => ({ k, v: Number(S.days[k].metrics[id]) }));
+}
+function progressOf(m, val, k) {
+  const tgt = targetOf(m, k);
+  const start = (m.id === 'weight') ? (S.cfg.weightStart || 121) : m.start;
+  if (m.lowerBetter) {
+    if (val <= tgt) return 100;
+    const total = start - tgt;
+    return total > 0 ? Math.max(0, Math.min(100, Math.round((start - val) / total * 100))) : 0;
+  } else {
+    if (tgt <= 0) return 0;
+    return Math.max(0, Math.min(100, Math.round(val / tgt * 100)));
+  }
+}
+
+/* ===== 今日 ===== */
+let curDate = todayKey();
+function renderToday() {
+  const d = parseKey(curDate);
+  document.getElementById('today-date').textContent = (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+  document.getElementById('today-week').textContent = d.getFullYear() + ' 年 · ' + WK[d.getDay()];
+  document.getElementById('date-pick').value = curDate;
+
+  const acts = CONTENT.dailyActions.slice();
+  CONTENT.weeklyActions.forEach(a => { if (a.days.includes(d.getDay())) acts.push(Object.assign({}, a, { weekly: true })); });
+  const rec = day(curDate);
+  const done = acts.filter(a => rec.checks[a.id]).length;
+  document.getElementById('today-prog').textContent = done + ' / ' + acts.length + ' 已完成';
+
+  let h = '';
+  acts.forEach(a => {
+    const on = !!rec.checks[a.id];
+    h += '<div class="act">'
+      + '<div class="chk ' + (on ? 'on' : '') + '" data-act="' + a.id + '">✓</div>'
+      + '<div class="info"><div class="nm">' + esc(a.name) + (a.weekly ? '<span class="badge">本周</span>' : '') + '</div>'
+      + '<div class="ds">' + esc(a.desc) + '</div>'
+      + '<span class="tool">' + esc(a.tool) + '</span></div></div>';
+  });
+  const box = document.getElementById('today-acts');
+  box.innerHTML = h;
+  box.querySelectorAll('.chk').forEach(el => el.onclick = () => {
+    const id = el.dataset.act;
+    const r = day(curDate);
+    r.checks[id] = r.checks[id] ? 0 : 1;
+    save(); renderToday(); renderReview();
+  });
+
+  document.getElementById('note-input').value = rec.note || '';
+}
+
+/* ===== 看板 ===== */
+function renderBoard() {
+  const q = quarterObj(curDate);
+  document.getElementById('quarter-now').textContent = '当前 ' + q.q + ' · ' + q.title;
+
+  let gh = '';
+  CONTENT.metrics.forEach(m => {
+    const lt = latestMetric(m.id);
+    const val = lt ? lt.val : null;
+    const tgt = targetOf(m, curDate);
+    const pct = val != null ? progressOf(m, val, curDate) : 0;
+    const unit = m.id === 'profit' ? ' 元' : (m.id === 'read' ? ' 次' : (m.id === 'stock' ? ' 件' : ' 斤'));
+    const valStr = val == null ? '—' : (m.id === 'profit' ? val.toLocaleString() : val) + '<small>' + unit + '</small>';
+    const tgtTxt = (m.dynamicTarget ? '本季目标 ' : '目标 ') + (m.id === 'weight' ? '≤' : (m.lowerBetter ? '→' : '≥')) + (m.id === 'profit' ? tgt.toLocaleString() : tgt);
+    gh += '<div class="mcard">'
+      + '<div class="nm">' + esc(m.name) + '</div>'
+      + '<div class="val">' + valStr + '</div>'
+      + '<div class="goal">' + tgtTxt + '</div>'
+      + '<div class="bar"><i class="' + (pct >= 100 ? 'ok' : '') + '" style="width:' + pct + '%"></i></div>'
+      + '<div class="pct">' + (val == null ? '还没录过' : '进度 ' + pct + '%' + (lt.key !== curDate ? ' · ' + lt.key.slice(5) : '')) + '</div>'
+      + '<div class="inp"><input type="number" inputmode="decimal" placeholder="录入" id="in-' + m.id + '">'
+      + '<button class="btn sm" data-save="' + m.id + '">记</button></div>'
+      + '</div>';
+  });
+  const grid = document.getElementById('metric-grid');
+  grid.innerHTML = gh;
+  grid.querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
+    const id = b.dataset.save;
+    const inp = document.getElementById('in-' + id);
+    const v = parseFloat(inp.value);
+    if (isNaN(v)) { toast('先填个数字'); return; }
+    day(curDate).metrics[id] = v;
+    if (id === 'weight') { /* 起点不自动改，见下方说明 */ }
+    save(); renderBoard(); renderTrend(); toast('记好了');
+  });
+
+  // 方向卡
+  document.getElementById('dir-list').innerHTML = CONTENT.directions.map(d =>
+    '<div class="dir ' + d.color + '"><div class="tag">' + esc(d.tag) + '</div>'
+    + '<div class="nm">' + esc(d.name) + '</div>'
+    + '<div class="ln"><b>目标</b>　' + esc(d.goal) + '</div>'
+    + '<div class="ln"><b>路径</b>　' + esc(d.path) + '</div>'
+    + '<div class="ln"><b>打法</b>　' + esc(d.method) + '</div></div>'
+  ).join('');
+
+  // 季度战役
+  document.getElementById('quarter-list').innerHTML = CONTENT.quarters.map(x =>
+    '<div class="qcard ' + (x.q === q.q ? 'now' : '') + '"><div class="qh">'
+    + '<span class="qtag">' + x.q + '</span><span class="qtitle">' + esc(x.title) + '</span>'
+    + (x.q === q.q ? '<span class="badge">本季</span>' : '') + '</div>'
+    + '<ul>' + x.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div>'
+  ).join('');
+}
+
+/* 趋势图 */
+function renderTrend() {
+  const sel = document.getElementById('trend-metric');
+  if (!sel.options.length) {
+    CONTENT.metrics.forEach(m => {
+      const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sel.appendChild(o);
+    });
+    sel.onchange = renderTrend;
+  }
+  const id = sel.value || CONTENT.metrics[0].id;
+  const m = CONTENT.metrics.find(x => x.id === id);
+  const hist = metricHistory(id);
+  const box = document.getElementById('trend-chart');
+  const leg = document.getElementById('trend-legend');
+  document.getElementById('trend-tag').textContent = hist.length + ' 条记录';
+
+  if (hist.length < 2) {
+    box.innerHTML = '<div class="empty">至少录入 2 次，这里就会画出趋势线</div>';
+    leg.innerHTML = '';
+    return;
+  }
+  const W = 460, H = 150, padL = 40, padR = 12, padT = 16, padB = 28;
+  const vals = hist.map(p => p.v);
+  const tgt = targetOf(m, curDate);
+  let min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  // 目标线只在与当前数据同一量级时纳入量程，否则（如库存目标 0、当前 300+）会把波动压扁
+  const dataSpan = max - min || 1;
+  const tgtNear = tgt >= min - dataSpan * 0.6 && tgt <= max + dataSpan * 0.6;
+  const tgtLine = tgtNear;
+  if (tgtLine) { min = Math.min(min, tgt); max = Math.max(max, tgt); }
+  if (min === max) { min -= 1; max += 1; }
+  const span = max - min;
+  const x = i => padL + (i / (hist.length - 1)) * (W - padL - padR);
+  const y = v => padT + (1 - (v - min) / span) * (H - padT - padB);
+
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+  // 网格 + y 刻度
+  for (let g = 0; g <= 2; g++) {
+    const v = min + span * g / 2, yy = y(v);
+    s += '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="#E5DCCB" stroke-width="1"/>';
+    s += '<text x="' + (padL - 5) + '" y="' + (yy + 3) + '" text-anchor="end" font-size="9" fill="#8A8577">' + Math.round(v) + '</text>';
+  }
+  if (tgtLine) {
+    const ty = y(tgt);
+    s += '<line x1="' + padL + '" y1="' + ty + '" x2="' + (W - padR) + '" y2="' + ty + '" stroke="#2E7D5B" stroke-width="1" stroke-dasharray="4 3"/>';
+  }
+  const pts = hist.map((p, i) => x(i) + ',' + y(p.v)).join(' ');
+  s += '<polyline fill="none" stroke="#C1442E" stroke-width="2" stroke-linejoin="round" points="' + pts + '"/>';
+  hist.forEach((p, i) => {
+    s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="3" fill="#C1442E"/>';
+  });
+  // x 轴首末日期
+  s += '<text x="' + padL + '" y="' + (H - 8) + '" font-size="9" fill="#8A8577">' + hist[0].k.slice(5) + '</text>';
+  s += '<text x="' + (W - padR) + '" y="' + (H - 8) + '" text-anchor="end" font-size="9" fill="#8A8577">' + hist[hist.length - 1].k.slice(5) + '</text>';
+  s += '</svg>';
+  box.innerHTML = s;
+  leg.innerHTML = '<span><i style="background:#C1442E"></i>' + esc(m.name) + '</span>'
+    + '<span><i style="background:#2E7D5B"></i>目标 ' + (m.id === 'profit' ? '本季 ' : '') + tgt + '</span>';
+}
+
+/* ===== 安排 ===== */
+function renderPlan() {
+  let h = '<div style="font-size:12px;color:#8A8577;margin-bottom:4px">每日</div>';
+  CONTENT.dailyActions.forEach(a => {
+    h += '<div class="act"><div class="info"><div class="nm">' + esc(a.name) + '</div>'
+      + '<div class="ds">' + esc(a.desc) + '</div><span class="tool">' + esc(a.tool) + '</span></div></div>';
+  });
+  h += '<div style="font-size:12px;color:#8A8577;margin:14px 0 4px">每周</div>';
+  CONTENT.weeklyActions.forEach(a => {
+    const wk = a.days.map(x => WK[x]).join('／');
+    h += '<div class="act"><div class="info"><div class="nm">' + esc(a.name) + '<span class="badge">' + wk + '</span></div>'
+      + '<div class="ds">' + esc(a.desc) + '</div><span class="tool">' + esc(a.tool) + '</span></div></div>';
+  });
+  document.getElementById('plan-acts').innerHTML = h;
+  document.getElementById('plan-donts').innerHTML = CONTENT.donts.map(x => '<li>' + esc(x) + '</li>').join('');
+  document.getElementById('plan-risks').innerHTML = CONTENT.risks.map(r =>
+    '<div class="ri"><div class="r">' + esc(r.risk) + '</div>'
+    + '<div class="s">信号：' + esc(r.signal) + '</div>'
+    + '<div class="p">预案：' + esc(r.plan) + '</div></div>'
+  ).join('');
+  document.getElementById('plan-ending').innerHTML = CONTENT.ending.map(x => '<li>' + esc(x) + '</li>').join('');
+}
+
+/* ===== 回看 ===== */
+function renderReview() {
+  const allKeys = Object.keys(S.days);
+  let totalChecks = 0, noteDays = 0;
+  allKeys.forEach(k => {
+    const d = S.days[k];
+    totalChecks += Object.values(d.checks || {}).filter(Boolean).length;
+    if ((d.note || '').trim()) noteDays++;
+  });
+  document.getElementById('summ').innerHTML =
+    '<div class="s"><div class="n">' + allKeys.length + '</div><div class="l">留痕天数</div></div>'
+    + '<div class="s"><div class="n">' + totalChecks + '</div><div class="l">动作打卡次</div></div>'
+    + '<div class="s"><div class="n">' + noteDays + '</div><div class="l">一句话反馈</div></div>';
+
+  // 近 35 天热力
+  const today = parseKey(todayKey());
+  let cells = '', full = 0, any = 0;
+  for (let i = 34; i >= 0; i--) {
+    const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    const k = fmt(dt);
+    const d = S.days[k];
+    const n = d ? Object.values(d.checks || {}).filter(Boolean).length : 0;
+    if (n > 0) any++;
+    if (n >= 2) full++;
+    const cls = n >= 2 ? 'on' : (n === 1 ? 'part' : '');
+    cells += '<div class="cell ' + cls + '" title="' + k + ' · ' + n + ' 项">' + dt.getDate() + '</div>';
+  }
+  document.getElementById('heat').innerHTML = cells;
+  document.getElementById('heat-note').textContent = '近 35 天：有动作 ' + any + ' 天，其中做满 2 项及以上 ' + full + ' 天。（每日固定动作 3 项，图上数字是日期）';
+
+  // 反馈流
+  const notes = allKeys.filter(k => (S.days[k].note || '').trim()).sort().reverse();
+  document.getElementById('feed').innerHTML = notes.length
+    ? notes.map(k => '<div class="feed"><div class="fd">' + k + ' · ' + WK[parseKey(k).getDay()] + '</div><div class="ft">' + esc(S.days[k].note) + '</div></div>').join('')
+    : '<div class="empty">还没有一句话反馈，去「今日」写第一句吧</div>';
+}
+
+/* ===== 页签 & 事件 ===== */
+document.querySelectorAll('.tabbar .tb').forEach(tb => tb.onclick = () => {
+  document.querySelectorAll('.tabbar .tb').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('on'));
+  tb.classList.add('on');
+  document.getElementById('v-' + tb.dataset.v).classList.add('on');
+  window.scrollTo(0, 0);
+});
+
+document.getElementById('date-pick').onchange = e => {
+  if (!e.target.value) return;
+  curDate = e.target.value; renderToday(); renderBoard(); renderTrend();
+};
+document.getElementById('note-save').onclick = () => {
+  day(curDate).note = document.getElementById('note-input').value.trim();
+  save(); renderReview(); toast('这句留好了');
+};
+
+// 体重起点可改（在看板数字区下方追加说明 + 修改入口），放在看板渲染后一次性注入
+function injectWeightCfg() {
+  const p = document.getElementById('v-board').querySelector('.note');
+  const wrap = document.createElement('div');
+  wrap.className = 'card';
+  wrap.style.padding = '10px 13px';
+  wrap.innerHTML = '<div class="row"><span style="font-size:12px;color:#8A8577;flex:1">体重起点（用于算进度）</span>'
+    + '<input type="number" id="wstart" style="width:74px;padding:5px 8px;font-size:12px" value="' + (S.cfg.weightStart || 121) + '">'
+    + '<button class="btn ghost sm" id="wsave">保存</button></div>'
+    + '<p class="note" style="margin-top:5px">默认 121（来自账号简介「121➡️105」）；若现在不是这个数，改了重算进度。</p>';
+  p.parentNode.insertBefore(wrap, p.nextSibling);
+  document.getElementById('wsave').onclick = () => {
+    const v = parseFloat(document.getElementById('wstart').value);
+    if (isNaN(v) || v <= 105) { toast('起点要大于 105'); return; }
+    S.cfg.weightStart = v; save(); renderBoard(); toast('起点已改');
+  };
+}
+
+// 导出 / 导入
+document.getElementById('btn-export').onclick = () => {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '2027总台备份-' + todayKey() + '.json';
+  a.click(); toast('备份已下载');
+};
+document.getElementById('btn-import').onclick = () => document.getElementById('file-import').click();
+document.getElementById('file-import').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const o = JSON.parse(r.result);
+      if (!o || !o.days) throw 0;
+      S = o; if (!S.cfg) S.cfg = { weightStart: 121 };
+      save(); renderToday(); renderBoard(); renderTrend(); renderReview(); toast('恢复成功');
+    } catch (err) { toast('文件格式不对'); }
+  };
+  r.readAsText(f);
+};
+
+// 初始化
+document.getElementById('subtitle').textContent = CONTENT.subtitle;
+injectWeightCfg();
+renderToday(); renderBoard(); renderTrend(); renderPlan(); renderReview();
+
+</script>
+</body>
+</html>

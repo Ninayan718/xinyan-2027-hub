@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="2027总台">
+<meta name="theme-color" content="#223A35">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<title>小言的 2027 总台</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <span class="kick">小言 · 2027 总台</span>
+    <div class="sub" id="subtitle"></div>
+    <div class="rule"></div>
+  </div>
+
+  <!-- 今日 -->
+  <div class="view on" id="v-today">
+    <div class="datebar">
+      <div><div class="d" id="today-date"></div><div class="w" id="today-week"></div></div>
+      <input type="date" id="date-pick" title="切换日期 / 补记">
+    </div>
+    <div class="sechead"><h2>今天做这些</h2><span class="tag" id="today-prog"></span></div>
+    <div class="card" style="padding:2px 14px" id="today-acts"></div>
+
+    <div class="sechead"><h2>一句话反馈</h2><span class="tag">只写一句也算</span></div>
+    <div class="card">
+      <textarea id="note-input" placeholder="今天哪件事往前走了一点点？或者卡在哪？随便写一句…"></textarea>
+      <div class="row" style="margin-top:8px;justify-content:flex-end">
+        <button class="btn brick sm" id="note-save">存下这句</button>
+      </div>
+    </div>
+    <p class="note">只做一项也算没断 · 断了不算断 · 这里只留痕，不打分不惩罚</p>
+  </div>
+
+  <!-- 看板 -->
+  <div class="view" id="v-board">
+    <div class="sechead"><h2>关键数字</h2><span class="tag" id="quarter-now"></span></div>
+    <div class="mgrid" id="metric-grid"></div>
+    <p class="note">每个数字取最近一次录入值。库存/体重越低越好；净利目标随当前季度自动切换。</p>
+
+    <div class="sechead"><h2>趋势</h2><span class="tag" id="trend-tag"></span></div>
+    <div class="chartbox">
+      <select id="trend-metric" style="margin-bottom:8px"></select>
+      <div id="trend-chart"></div>
+      <div class="legend" id="trend-legend"></div>
+    </div>
+
+    <div class="sechead"><h2>三大方向</h2><span class="tag">对照执行</span></div>
+    <div id="dir-list"></div>
+
+    <div class="sechead"><h2>季度战役</h2><span class="tag">每季只盯 3 件事</span></div>
+    <div id="quarter-list"></div>
+  </div>
+
+  <!-- 安排 -->
+  <div class="view" id="v-plan">
+    <div class="sechead"><h2>每日 / 每周动作</h2><span class="tag">复用已有工具</span></div>
+    <div class="card" id="plan-acts"></div>
+
+    <div class="sechead"><h2>不做清单</h2><span class="tag">比做清单更重要</span></div>
+    <div class="card" style="padding:6px 15px"><ul class="list x" id="plan-donts"></ul></div>
+
+    <div class="sechead"><h2>风险预案</h2><span class="tag">出事不慌</span></div>
+    <div class="risks" id="plan-risks"></div>
+
+    <div class="ending">
+      <h2>2027 年度三句话</h2>
+      <ul id="plan-ending"></ul>
+    </div>
+  </div>
+
+  <!-- 回看 -->
+  <div class="view" id="v-review">
+    <div class="sechead"><h2>这段时间</h2><span class="tag">2027 全年</span></div>
+    <div class="summ" id="summ"></div>
+
+    <div class="sechead"><h2>最近 35 天打卡</h2><span class="tag">橘色=全做 · 浅橘=做了一部分</span></div>
+    <div class="card"><div class="heat" id="heat"></div><p class="note" id="heat-note"></p></div>
+
+    <div class="sechead"><h2>反馈回看</h2><span class="tag">最近的在前面</span></div>
+    <div id="feed"></div>
+
+    <div class="sechead"><h2>数据备份</h2><span class="tag">换手机前记得导出</span></div>
+    <div class="card">
+      <div class="row">
+        <button class="btn sm" id="btn-export">导出备份</button>
+        <button class="btn ghost sm" id="btn-import">导入恢复</button>
+        <input type="file" id="file-import" accept=".json" style="display:none">
+      </div>
+      <p class="note" style="margin-top:8px">数据只存在这台设备的浏览器里，不上传。换机或清缓存前先导出。</p>
+    </div>
+  </div>
+
+</div>
+
+<nav class="tabbar">
+  <div class="tb on" data-v="today"><span class="ic">◉</span>今日</div>
+  <div class="tb" data-v="board"><span class="ic">▤</span>看板</div>
+  <div class="tb" data-v="plan"><span class="ic">☰</span>安排</div>
+  <div class="tb" data-v="review"><span class="ic">↺</span>回看</div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{{CONTENT}}
+</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>
