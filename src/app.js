@@ -7,12 +7,18 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const o = JSON.parse(raw);
-      if (o && o.days) return o;
+      if (o && o.days) {
+        if (!o.goalChecks) o.goalChecks = {};
+        if (!o.opts) o.opts = [];
+        if (!o.cfg) o.cfg = { weightStart: 121 };
+        return o;
+      }
     }
   } catch (e) {}
-  return { days: {}, cfg: { weightStart: 121 } };
+  return { days: {}, goalChecks: {}, opts: [], cfg: { weightStart: 121 } };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+const DIRNAME = { money: '钱', name: '名', self: '己' };
 function day(k) {
   if (!S.days[k]) S.days[k] = { checks: {}, note: '', metrics: {} };
   const d = S.days[k];
@@ -155,14 +161,6 @@ function renderBoard() {
     + '<div class="ln"><b>路径</b>　' + esc(d.path) + '</div>'
     + '<div class="ln"><b>打法</b>　' + esc(d.method) + '</div></div>'
   ).join('');
-
-  // 季度战役
-  document.getElementById('quarter-list').innerHTML = CONTENT.quarters.map(x =>
-    '<div class="qcard ' + (x.q === q.q ? 'now' : '') + '"><div class="qh">'
-    + '<span class="qtag">' + x.q + '</span><span class="qtitle">' + esc(x.title) + '</span>'
-    + (x.q === q.q ? '<span class="badge">本季</span>' : '') + '</div>'
-    + '<ul>' + x.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div>'
-  ).join('');
 }
 
 /* 趋势图 */
@@ -285,6 +283,114 @@ function renderReview() {
     : '<div class="empty">还没有一句话反馈，去「今日」写第一句吧</div>';
 }
 
+/* ===== 目标树 ===== */
+let treeLevel = 'month';
+function devHint(g, monthId) {
+  if (!g.metric) return '';
+  const lt = latestMetric(g.metric);
+  if (!lt) return '';
+  const v = lt.val, t = g.target;
+  const reached = g.dirRule === 'lower' ? (v <= t) : (v >= t);
+  if (reached) return '<span class="dev good">✓ 已到 ' + v + (g.metric === 'profit' ? ' 元' : '') + '</span>';
+  const [yy, mm] = monthId.split('-').map(Number);
+  const monthStart = new Date(yy, mm - 1, 1);
+  const monthEnd = new Date(yy, mm, 0);
+  const now = parseKey(todayKey());
+  if (now < monthStart) return ''; // 还没到这个月
+  if (now > monthEnd) return '<span class="dev bad">⚠ 月末未达标（记 ' + v + '，目标 ' + t + '）</span>';
+  // 当月：按时间进度给提示
+  const dayOfMonth = now.getDate(), daysInMonth = monthEnd.getDate();
+  const frac = dayOfMonth / daysInMonth;
+  const start = g.metric === 'stock' ? 359 : 0;
+  const should = start + (t - start) * frac;
+  const lagging = g.dirRule === 'lower' ? (v > should) : (v < should);
+  if (lagging && frac > 0.25) return '<span class="dev bad">⚠ 进度偏慢（现 ' + v + ' / 此时应约 ' + Math.round(should) + '）</span>';
+  return '<span class="dev good">节奏正常（现 ' + v + ' → 目标 ' + t + '）</span>';
+}
+function renderTree() {
+  const q = quarterObj(curDate);
+  document.getElementById('tree-q').textContent = '当前 ' + q.q;
+  const nowMonth = todayKey().slice(0, 7);
+  // 未到 2027 时默认聚焦 1 月（标「开年」），进入 2027 后跟随真实月份
+  const beforeStart = nowMonth < '2027-01';
+  const focusMonth = beforeStart ? '2027-01' : nowMonth;
+
+  // 月度
+  let h = '';
+  CONTENT.months.forEach(m => {
+    const done = m.goals.filter(g => S.goalChecks[g.id]).length;
+    const isNow = m.id === focusMonth;
+    const isPast = m.id < nowMonth;
+    h += '<div class="mon ' + (isNow ? 'now' : (isPast ? 'past' : '')) + '">'
+      + '<div class="mon-h" data-mon="' + m.id + '"><span class="ml">' + m.label + '</span>'
+      + '<span class="mq">' + m.q + '</span>'
+      + (isNow ? '<span class="here">' + (beforeStart ? '开年' : '本月') + '</span>' : '')
+      + '<span class="mp">' + done + ' / ' + m.goals.length + '</span></div>'
+      + '<div class="mon-b" id="mb-' + m.id + '" style="' + (isNow ? '' : 'display:none') + '">';
+    m.goals.forEach(g => {
+      const on = !!S.goalChecks[g.id];
+      h += '<div class="goal"><div class="chk ' + (on ? 'on' : '') + '" data-g="' + g.id + '">✓</div>'
+        + '<div class="gm ' + (on ? 'done' : '') + '"><span class="gdir ' + g.dir + '">' + DIRNAME[g.dir] + '</span>'
+        + esc(g.text) + devHint(g, m.id) + '</div></div>';
+    });
+    h += '</div></div>';
+  });
+  const mb = document.getElementById('tree-month');
+  mb.innerHTML = h;
+  mb.querySelectorAll('.mon-h').forEach(el => el.onclick = () => {
+    const b = document.getElementById('mb-' + el.dataset.mon);
+    b.style.display = b.style.display === 'none' ? '' : 'none';
+  });
+  mb.querySelectorAll('.chk[data-g]').forEach(el => el.onclick = () => {
+    const id = el.dataset.g;
+    S.goalChecks[id] = S.goalChecks[id] ? 0 : 1;
+    save(); renderTree();
+  });
+
+  // 周度
+  document.getElementById('tree-week').innerHTML = CONTENT.weekRhythm.map(r =>
+    '<div class="card"><div class="row" style="margin-bottom:4px"><span class="gdir ' + r.dir + '">' + DIRNAME[r.dir] + '</span></div>'
+    + '<p>' + esc(r.text) + '</p></div>'
+  ).join('') + '<div class="card"><h4>固定节奏（在「今日」打勾）</h4>'
+    + CONTENT.weeklyActions.map(a => '<p class="note">· ' + esc(a.days.map(d => WK[d]).join('／')) + '　' + esc(a.name) + '：' + esc(a.desc) + '</p>').join('')
+    + '</div>';
+
+  // 日度
+  document.getElementById('tree-day').innerHTML = '<div class="card">'
+    + CONTENT.dailyActions.map(a => '<div class="act"><div class="info"><div class="nm">' + esc(a.name) + '</div>'
+      + '<div class="ds">' + esc(a.desc) + '</div><span class="tool">' + esc(a.tool) + '</span></div></div>').join('')
+    + '</div><p class="note">每天在「今日」页打勾、写一句话反馈即可。</p>';
+
+  // 季度
+  document.getElementById('tree-quarters').innerHTML = CONTENT.quarters.map(x =>
+    '<div class="qcard ' + (x.q === q.q ? 'now' : '') + '"><div class="qh">'
+    + '<span class="qtag">' + x.q + '</span><span class="qtitle">' + esc(x.title) + '</span>'
+    + (x.q === q.q ? '<span class="badge">本季</span>' : '') + '</div>'
+    + '<ul>' + x.items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div>'
+  ).join('');
+}
+
+/* ===== 优化记录 ===== */
+let optDir = 'money';
+function renderOpt() {
+  const list = (S.opts || []).slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+  document.getElementById('opt-count').textContent = list.length + ' 条';
+  document.getElementById('opt-list').innerHTML = list.length
+    ? list.map(o => '<div class="opt"><button class="odel" data-oid="' + o.id + '">删除</button>'
+        + '<div class="oh"><span class="od">' + o.date + '</span>'
+        + '<span class="gdir ' + o.dir + '">' + DIRNAME[o.dir] + '</span>'
+        + '<span>' + esc(o.by || '复盘') + '</span></div>'
+        + '<div class="op">' + esc(o.problem) + '</div>'
+        + (o.cause ? '<div class="oc">原因：' + esc(o.cause) + '</div>' : '')
+        + (o.action ? '<div class="oa"><b>调整：</b>' + esc(o.action) + '</div>' : '')
+        + '</div>').join('')
+    : '<div class="empty">还没有优化记录。每周日 / 每月初复盘后，把「卡点 + 怎么调」记一条。</div>';
+  document.querySelectorAll('.odel[data-oid]').forEach(b => b.onclick = () => {
+    S.opts = S.opts.filter(o => o.id !== b.dataset.oid);
+    save(); renderOpt(); toast('已删');
+  });
+}
+
 /* ===== 页签 & 事件 ===== */
 document.querySelectorAll('.tabbar .tb').forEach(tb => tb.onclick = () => {
   document.querySelectorAll('.tabbar .tb').forEach(x => x.classList.remove('on'));
@@ -293,6 +399,32 @@ document.querySelectorAll('.tabbar .tb').forEach(tb => tb.onclick = () => {
   document.getElementById('v-' + tb.dataset.v).classList.add('on');
   window.scrollTo(0, 0);
 });
+
+document.querySelectorAll('#tree-level .chip').forEach(c => c.onclick = () => {
+  document.querySelectorAll('#tree-level .chip').forEach(x => x.classList.remove('on'));
+  c.classList.add('on');
+  treeLevel = c.dataset.l;
+  document.getElementById('tree-month').style.display = treeLevel === 'month' ? '' : 'none';
+  document.getElementById('tree-week').style.display = treeLevel === 'week' ? '' : 'none';
+  document.getElementById('tree-day').style.display = treeLevel === 'day' ? '' : 'none';
+});
+document.querySelectorAll('#opt-dir .chip').forEach(c => c.onclick = () => {
+  document.querySelectorAll('#opt-dir .chip').forEach(x => x.classList.remove('on'));
+  c.classList.add('on'); optDir = c.dataset.d;
+});
+document.getElementById('opt-add').onclick = () => {
+  const p = document.getElementById('opt-problem').value.trim();
+  if (!p) { toast('至少写一句卡在哪'); return; }
+  S.opts.push({
+    id: Date.now() + '', date: todayKey(), dir: optDir, by: '我记的',
+    problem: p, cause: document.getElementById('opt-cause').value.trim(),
+    action: document.getElementById('opt-action').value.trim()
+  });
+  document.getElementById('opt-problem').value = '';
+  document.getElementById('opt-cause').value = '';
+  document.getElementById('opt-action').value = '';
+  save(); renderOpt(); toast('记下了');
+};
 
 document.getElementById('date-pick').onchange = e => {
   if (!e.target.value) return;
@@ -338,7 +470,8 @@ document.getElementById('file-import').onchange = e => {
       const o = JSON.parse(r.result);
       if (!o || !o.days) throw 0;
       S = o; if (!S.cfg) S.cfg = { weightStart: 121 };
-      save(); renderToday(); renderBoard(); renderTrend(); renderReview(); toast('恢复成功');
+      if (!S.goalChecks) S.goalChecks = {}; if (!S.opts) S.opts = [];
+      save(); renderToday(); renderBoard(); renderTrend(); renderTree(); renderOpt(); renderReview(); toast('恢复成功');
     } catch (err) { toast('文件格式不对'); }
   };
   r.readAsText(f);
@@ -347,4 +480,4 @@ document.getElementById('file-import').onchange = e => {
 // 初始化
 document.getElementById('subtitle').textContent = CONTENT.subtitle;
 injectWeightCfg();
-renderToday(); renderBoard(); renderTrend(); renderPlan(); renderReview();
+renderToday(); renderTree(); renderBoard(); renderTrend(); renderOpt(); renderPlan(); renderReview();

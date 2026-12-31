@@ -1,7 +1,7 @@
-/* 2027 目标总台 · 静态内容（忠实于年度总结报告，数字均标注口径） */
+/* 小言 2027 总台 · 静态内容（忠实于年度总结报告；月度/周度为按季度目标推算的建议值，可调整） */
 const CONTENT = {
   title: '小言的 2027 总台',
-  subtitle: '方向 → 动作 → 反馈，照着做就行',
+  subtitle: '方向 → 季 / 月 / 周 / 日 → 反馈 → 优化',
 
   // 三大方向
   directions: [
@@ -33,7 +33,91 @@ const CONTENT = {
     { q: 'Q4', title: '清零 + 收官', items: ['库存 = 0，月净利冲 15,000+', '成长书 2027 卷打印成册', '年度复盘 + 2028 规划'], profitTarget: 15000, stockTarget: 0 }
   ],
 
-  // 每日动作（每天出现）
+  // 月度里程碑（按季度目标线性拆的建议值，可调整；metric+target 用于自动算进度/偏离）
+  // dir: money / name / self
+  months: [
+    { id: '2027-01', q: 'Q1', label: '1 月', goals: [
+      { id: 'm01-stock', dir: 'money', text: '库存 ≤260', metric: 'stock', target: 260, dirRule: 'lower' },
+      { id: 'm01-profit', dir: 'money', text: '月净利 ≥1,000（起步）', metric: 'profit', target: 1000, dirRule: 'higher' },
+      { id: 'm01-name', dir: 'name', text: '双号周更跑满 4 周；「第一笔钱」系列发前 2 条' },
+      { id: 'm01-self', dir: 'self', text: '日记 ≥80%；按慢慢瘦「三不」起步，不称体重焦虑' }
+    ]},
+    { id: '2027-02', q: 'Q1', label: '2 月', goals: [
+      { id: 'm02-stock', dir: 'money', text: '库存 ≤205', metric: 'stock', target: 205, dirRule: 'lower' },
+      { id: 'm02-profit', dir: 'money', text: '月净利 ≥2,000', metric: 'profit', target: 2000, dirRule: 'higher' },
+      { id: 'm02-name', dir: 'name', text: '双号周更满 4 周；「第一笔钱」后 2 条发完' },
+      { id: 'm02-self', dir: 'self', text: '日记 ≥80%；体重月降 ≤2 斤' }
+    ]},
+    { id: '2027-03', q: 'Q1', label: '3 月', goals: [
+      { id: 'm03-stock', dir: 'money', text: '库存 ≤150（Q1 达标）', metric: 'stock', target: 150, dirRule: 'lower' },
+      { id: 'm03-profit', dir: 'money', text: '月净利 ≥3,000（Q1 达标）', metric: 'profit', target: 3000, dirRule: 'higher' },
+      { id: 'm03-name', dir: 'name', text: 'Q1 12 周周更跑满，做一次季度数据复盘' },
+      { id: 'm03-self', dir: 'self', text: '日记 ≥80%；成长书 2027 卷攒第 1 章' }
+    ]},
+    { id: '2027-04', q: 'Q2', label: '4 月', goals: [
+      { id: 'm04-stock', dir: 'money', text: '库存 ≤120', metric: 'stock', target: 120, dirRule: 'lower' },
+      { id: 'm04-profit', dir: 'money', text: '月净利 ≥4,500', metric: 'profit', target: 4500, dirRule: 'higher' },
+      { id: 'm04-name', dir: 'name', text: '4 月底数据校准：中位阅读<200 只改选题不改频率' },
+      { id: 'm04-self', dir: 'self', text: '日记 ≥80%；体重月降 ≤2 斤' }
+    ]},
+    { id: '2027-05', q: 'Q2', label: '5 月', goals: [
+      { id: 'm05-stock', dir: 'money', text: '库存 ≤100', metric: 'stock', target: 100, dirRule: 'lower' },
+      { id: 'm05-profit', dir: 'money', text: '月净利 ≥6,000', metric: 'profit', target: 6000, dirRule: 'higher' },
+      { id: 'm05-name', dir: 'name', text: '第一件低成本实物（纸质记录本）做出来' },
+      { id: 'm05-self', dir: 'self', text: '日记 ≥80%；成长书攒第 2 章' }
+    ]},
+    { id: '2027-06', q: 'Q2', label: '6 月', goals: [
+      { id: 'm06-stock', dir: 'money', text: '库存 ≤80（Q2 达标）', metric: 'stock', target: 80, dirRule: 'lower' },
+      { id: 'm06-profit', dir: 'money', text: '月净利 ≥8,000（Q2 达标）', metric: 'profit', target: 8000, dirRule: 'higher' },
+      { id: 'm06-name', dir: 'name', text: '半年数据复盘，定下半年选题线' },
+      { id: 'm06-self', dir: 'self', text: '日记 ≥80%；半年身体状态回看' }
+    ]},
+    { id: '2027-07', q: 'Q3', label: '7 月', goals: [
+      { id: 'm07-stock', dir: 'money', text: '库存 ≤65', metric: 'stock', target: 65, dirRule: 'lower' },
+      { id: 'm07-profit', dir: 'money', text: '月净利 ≥9,500', metric: 'profit', target: 9500, dirRule: 'higher' },
+      { id: 'm07-name', dir: 'name', text: '旺季前固化内容排期；中位阅读向 300 靠' },
+      { id: 'm07-self', dir: 'self', text: '日记 ≥80%；体重月降 ≤2 斤' }
+    ]},
+    { id: '2027-08', q: 'Q3', label: '8 月', goals: [
+      { id: 'm08-stock', dir: 'money', text: '库存 ≤55', metric: 'stock', target: 55, dirRule: 'lower' },
+      { id: 'm08-profit', dir: 'money', text: '月净利 ≥11,000', metric: 'profit', target: 11000, dirRule: 'higher' },
+      { id: 'm08-name', dir: 'name', text: '双号周更不断；记录净增关注与主动询问' },
+      { id: 'm08-self', dir: 'self', text: '日记 ≥80%；成长书攒第 3 章' }
+    ]},
+    { id: '2027-09', q: 'Q3', label: '9 月', goals: [
+      { id: 'm09-stock', dir: 'money', text: '库存 ≤50（Q3 达标）', metric: 'stock', target: 50, dirRule: 'lower' },
+      { id: 'm09-profit', dir: 'money', text: '月净利 ≥12,000（Q3 达标）', metric: 'profit', target: 12000, dirRule: 'higher' },
+      { id: 'm09-name', dir: 'name', text: '星球/陪跑决策点（净增≥100 且有人主动问才开）' },
+      { id: 'm09-self', dir: 'self', text: '日记 ≥80%；Q3 复盘' }
+    ]},
+    { id: '2027-10', q: 'Q4', label: '10 月', goals: [
+      { id: 'm10-stock', dir: 'money', text: '库存 ≤30', metric: 'stock', target: 30, dirRule: 'lower' },
+      { id: 'm10-profit', dir: 'money', text: '月净利 ≥13,000', metric: 'profit', target: 13000, dirRule: 'higher' },
+      { id: 'm10-name', dir: 'name', text: '旺季内容节奏保持；周更不断' },
+      { id: 'm10-self', dir: 'self', text: '日记 ≥80%；成长书 2027 卷开始收尾' }
+    ]},
+    { id: '2027-11', q: 'Q4', label: '11 月', goals: [
+      { id: 'm11-stock', dir: 'money', text: '库存 ≤10', metric: 'stock', target: 10, dirRule: 'lower' },
+      { id: 'm11-profit', dir: 'money', text: '月净利 ≥14,000', metric: 'profit', target: 14000, dirRule: 'higher' },
+      { id: 'm11-name', dir: 'name', text: '双号周更；沉淀年度爆款选题' },
+      { id: 'm11-self', dir: 'self', text: '日记 ≥80%；体重向 105 收尾' }
+    ]},
+    { id: '2027-12', q: 'Q4', label: '12 月', goals: [
+      { id: 'm12-stock', dir: 'money', text: '库存 = 0（清仓完成）', metric: 'stock', target: 0, dirRule: 'lower' },
+      { id: 'm12-profit', dir: 'money', text: '月净利 ≥15,000（冲 3 万北极星）', metric: 'profit', target: 15000, dirRule: 'higher' },
+      { id: 'm12-name', dir: 'name', text: '年度内容数据复盘' },
+      { id: 'm12-self', dir: 'self', text: '成长书 2027 卷打印成册 + 年度复盘 + 2028 规划' }
+    ]}
+  ],
+
+  // 周度节奏（按方向，配合 weeklyActions）
+  weekRhythm: [
+    { dir: 'money', text: '周二上传周报→核算→一页行动清单；按当月库存目标均摊到每周清货（建议每周约 8~10 件，Q1）' },
+    { dir: 'name', text: '「小言在路上」1 条视频 + 「爱与成长」1~2 篇；周日 10 分钟周复盘看 30 天中位阅读' },
+    { dir: 'self', text: '慢慢瘦保底项每天做；周末一个小尝试；每周称一次体重只看趋势不评判' }
+  ],
+
+  // 每日动作
   dailyActions: [
     { id: 'diary', name: '三行日记', desc: '【瞬间】【我试的一个小动作】【结果／还没看】', tool: '今日记录 jinri-jilu' },
     { id: 'slim', name: '慢慢瘦保底 1 项', desc: '饭后走 10 分钟就算数，只做一项也没断', tool: '慢慢瘦 / 轻盈日记' },

@@ -42,6 +42,25 @@
     <p class="note">只做一项也算没断 · 断了不算断 · 这里只留痕，不打分不惩罚</p>
   </div>
 
+  <!-- 目标树 -->
+  <div class="view" id="v-tree">
+    <div class="sechead"><h2>四级目标树</h2><span class="tag" id="tree-q"></span></div>
+    <p class="note" style="margin-top:2px">方向 → 季 → 月 → 周 → 日。月度是我按季度拆的<strong>建议值</strong>，可随时改；点月度条目勾选达成。</p>
+
+    <div class="chips" id="tree-level">
+      <span class="chip on" data-l="month">月度里程碑</span>
+      <span class="chip" data-l="week">周度节奏</span>
+      <span class="chip" data-l="day">日度动作</span>
+    </div>
+
+    <div id="tree-month"></div>
+    <div id="tree-week" style="display:none"></div>
+    <div id="tree-day" style="display:none"></div>
+
+    <div class="sechead"><h2>季度战役</h2><span class="tag">每季只盯 3 件事</span></div>
+    <div id="tree-quarters"></div>
+  </div>
+
   <!-- 看板 -->
   <div class="view" id="v-board">
     <div class="sechead"><h2>关键数字</h2><span class="tag" id="quarter-now"></span></div>
@@ -57,9 +76,30 @@
 
     <div class="sechead"><h2>三大方向</h2><span class="tag">对照执行</span></div>
     <div id="dir-list"></div>
+  </div>
 
-    <div class="sechead"><h2>季度战役</h2><span class="tag">每季只盯 3 件事</span></div>
-    <div id="quarter-list"></div>
+  <!-- 优化 -->
+  <div class="view" id="v-opt">
+    <div class="sechead"><h2>跟进与优化记录</h2><span class="tag" id="opt-count"></span></div>
+    <p class="note" style="margin-top:2px">每次复盘：看进度 → 找卡点 → 定调整 → 记下来。下次回看有没有效。</p>
+
+    <div class="card">
+      <div class="opt-form">
+        <div class="row" style="margin-bottom:8px" id="opt-dir">
+          <span class="chip on" data-d="money">钱</span>
+          <span class="chip" data-d="name">名</span>
+          <span class="chip" data-d="self">己</span>
+        </div>
+        <input type="text" id="opt-problem" placeholder="卡在哪 / 发现什么问题（如：3月过半库存还 230）">
+        <input type="text" id="opt-cause" placeholder="可能原因（如：清货动作没排进每周）" style="margin-top:7px">
+        <input type="text" id="opt-action" placeholder="怎么调整（如：每周二定 2 个 SKU 降价）" style="margin-top:7px">
+        <div class="row" style="margin-top:9px;justify-content:flex-end">
+          <button class="btn brick sm" id="opt-add">记一条优化</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="opt-list"></div>
   </div>
 
   <!-- 安排 -->
@@ -105,7 +145,9 @@
 
 <nav class="tabbar">
   <div class="tb on" data-v="today"><span class="ic">◉</span>今日</div>
+  <div class="tb" data-v="tree"><span class="ic">⸜</span>目标树</div>
   <div class="tb" data-v="board"><span class="ic">▤</span>看板</div>
+  <div class="tb" data-v="opt"><span class="ic">✎</span>优化</div>
   <div class="tb" data-v="plan"><span class="ic">☰</span>安排</div>
   <div class="tb" data-v="review"><span class="ic">↺</span>回看</div>
 </nav>

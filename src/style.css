@@ -138,3 +138,47 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
 .ending li{font-size:13.5px;font-weight:600;margin:9px 0 9px 20px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:99px;font-size:12px;z-index:99;opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
+
+/* 页签 6 个 */
+.tabbar .tb{font-size:10px}
+.tabbar .tb .ic{font-size:18px}
+
+/* chips */
+.chips{display:flex;gap:7px;margin:12px 0 8px}
+.chip{font-size:12px;color:var(--body);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 13px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.chip[data-d].on{background:var(--brick);border-color:var(--brick)}
+
+/* 目标树 · 月度 */
+.mon{background:var(--card);border:1px solid var(--line);border-radius:13px;margin:10px 0;overflow:hidden}
+.mon.now{border-color:var(--brick);border-width:1.5px}
+.mon.past{opacity:.82}
+.mon-h{display:flex;align-items:center;gap:8px;padding:11px 13px;cursor:pointer}
+.mon-h .ml{font-size:14px;font-weight:800}
+.mon-h .mq{font-size:10px;color:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.mon-h .mp{margin-left:auto;font-size:11px;color:var(--soft)}
+.mon-h .here{background:var(--brick);color:#fff;font-size:10px;border-radius:5px;padding:1px 7px;font-weight:600}
+.mon-b{padding:0 13px 10px}
+.goal{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.goal .chk{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--line);border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:transparent;margin-top:0}
+.goal .chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.goal .gm{flex:1;font-size:12.5px;color:var(--body)}
+.goal .gm.done{text-decoration:line-through;color:var(--soft)}
+.goal .gdir{font-size:10px;border-radius:5px;padding:0 6px;margin-right:5px;font-weight:600}
+.gdir.money{background:var(--green-bg);color:var(--ok)}
+.gdir.name{background:var(--coral-bg);color:var(--brick)}
+.gdir.self{background:var(--amber-bg);color:#9A6A1E}
+.goal .dev{display:block;font-size:10.5px;margin-top:2px}
+.dev.bad{color:var(--brick)}
+.dev.good{color:var(--ok)}
+
+/* 优化记录 */
+.opt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:9px 0;border-left:3px solid var(--brick)}
+.opt .oh{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--soft)}
+.opt .oh .od{color:var(--brick);font-weight:700}
+.opt .op{font-size:13px;font-weight:700;margin:5px 0 3px}
+.opt .oc,.opt .oa{font-size:12px;color:var(--body);margin:2px 0}
+.opt .oa{background:var(--paper);border-radius:7px;padding:5px 8px;margin-top:5px}
+.opt .oa b{color:var(--ok)}
+.opt .odel{float:right;font-size:11px;color:var(--soft);cursor:pointer;border:none;background:none;font-family:inherit}
+.opt-form input{font-size:12.5px}
