@@ -18,7 +18,7 @@ function load() {
   return { days: {}, goalChecks: {}, opts: [], cfg: { weightStart: 121 } };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
-const DIRNAME = { money: '钱', name: '名', self: '己' };
+const DIRNAME = { money: '钱', body: '身心', learn: '学习', kid: '育儿' };
 function day(k) {
   if (!S.days[k]) S.days[k] = { checks: {}, note: '', metrics: {} };
   const d = S.days[k];
@@ -49,16 +49,17 @@ function curQuarter(k) {
 }
 function quarterObj(k) { return CONTENT.quarters[curQuarter(k)]; }
 
-/* 某指标的目标（净利随季度切换） */
-function targetOf(m, k) {
-  if (m.dynamicTarget) return quarterObj(k).profitTarget;
-  if (m.id === 'weight') return S.cfg.weightStart || 121;
-  return m.target;
-}
+/* 月度指标（本月上架新品、本月净利）：只看当前自然月的录入 */
+const MONTHLY_IDS = ['newProduct', 'profit'];
+function curMonth() { return curDate.slice(0, 7); }
 
-/* 取某指标最近一次录入：{val, key} */
+/* 取某指标的值：月度指标取当月最新，其余取全局最近一次 */
 function latestMetric(id) {
-  const keys = Object.keys(S.days).filter(k => S.days[k].metrics && S.days[k].metrics[id] != null && S.days[k].metrics[id] !== '').sort();
+  const prefix = MONTHLY_IDS.includes(id) ? curMonth() : null;
+  const keys = Object.keys(S.days)
+    .filter(k => S.days[k].metrics && S.days[k].metrics[id] != null && S.days[k].metrics[id] !== '')
+    .filter(k => !prefix || k.slice(0, 7) === prefix)
+    .sort();
   if (!keys.length) return null;
   const last = keys[keys.length - 1];
   return { val: Number(S.days[last].metrics[id]), key: last };
@@ -69,17 +70,23 @@ function metricHistory(id) {
     .sort()
     .map(k => ({ k, v: Number(S.days[k].metrics[id]) }));
 }
-function progressOf(m, val, k) {
-  const tgt = targetOf(m, k);
-  const start = (m.id === 'weight') ? (S.cfg.weightStart || 121) : m.start;
-  if (m.lowerBetter) {
-    if (val <= tgt) return 100;
-    const total = start - tgt;
-    return total > 0 ? Math.max(0, Math.min(100, Math.round((start - val) / total * 100))) : 0;
-  } else {
-    if (tgt <= 0) return 0;
-    return Math.max(0, Math.min(100, Math.round(val / tgt * 100)));
+/* 返回 {pct, barClass, statusText}：mode = upto / maintain / observe */
+function metricStatus(m, val) {
+  if (val == null) return { pct: 0, barClass: '', statusText: '还没录过' };
+  if (m.mode === 'observe') return { pct: 0, barClass: '', statusText: '仅记录 · 不设目标' };
+  if (m.mode === 'maintain') {
+    const tol = m.tolerance || 2, d = Math.abs(val - m.target);
+    if (d <= tol) return { pct: 100, barClass: 'ok', statusText: '稳在 ' + m.target + ' 斤附近 ✓' };
+    return { pct: Math.max(8, 100 - d * 15), barClass: '', statusText: (val > m.target ? '偏重 ' : '偏轻 ') + d + ' 斤' };
   }
+  // upto
+  const pct = m.target > 0 ? Math.max(0, Math.min(100, Math.round(val / m.target * 100))) : 0;
+  return { pct, barClass: pct >= 100 ? 'ok' : '', statusText: '进度 ' + pct + '%' + (pct >= 100 ? ' ✓ 已达成' : '') };
+}
+function goalText(m) {
+  if (m.mode === 'observe') return '仅记录观察，不设硬目标';
+  if (m.mode === 'maintain') return '维持 ' + m.target + ' 斤（±' + (m.tolerance || 2) + ' 斤内算稳）';
+  return '目标 ≥' + m.target;
 }
 
 /* ===== 今日 ===== */
@@ -126,17 +133,16 @@ function renderBoard() {
   CONTENT.metrics.forEach(m => {
     const lt = latestMetric(m.id);
     const val = lt ? lt.val : null;
-    const tgt = targetOf(m, curDate);
-    const pct = val != null ? progressOf(m, val, curDate) : 0;
-    const unit = m.id === 'profit' ? ' 元' : (m.id === 'read' ? ' 次' : (m.id === 'stock' ? ' 件' : ' 斤'));
-    const valStr = val == null ? '—' : (m.id === 'profit' ? val.toLocaleString() : val) + '<small>' + unit + '</small>';
-    const tgtTxt = (m.dynamicTarget ? '本季目标 ' : '目标 ') + (m.id === 'weight' ? '≤' : (m.lowerBetter ? '→' : '≥')) + (m.id === 'profit' ? tgt.toLocaleString() : tgt);
+    const st = metricStatus(m, val);
+    const valStr = val == null ? '—' : (m.id === 'profit' ? val.toLocaleString() : val) + '<small> ' + esc(m.unit) + '</small>';
+    const showBar = m.mode !== 'observe';
+    const when = (lt && lt.key !== curDate && !MONTHLY_IDS.includes(m.id)) ? ' · ' + lt.key.slice(5) : '';
     gh += '<div class="mcard">'
       + '<div class="nm">' + esc(m.name) + '</div>'
       + '<div class="val">' + valStr + '</div>'
-      + '<div class="goal">' + tgtTxt + '</div>'
-      + '<div class="bar"><i class="' + (pct >= 100 ? 'ok' : '') + '" style="width:' + pct + '%"></i></div>'
-      + '<div class="pct">' + (val == null ? '还没录过' : '进度 ' + pct + '%' + (lt.key !== curDate ? ' · ' + lt.key.slice(5) : '')) + '</div>'
+      + '<div class="goal">' + esc(goalText(m)) + '</div>'
+      + (showBar ? '<div class="bar"><i class="' + st.barClass + '" style="width:' + st.pct + '%"></i></div>' : '')
+      + '<div class="pct">' + esc(st.statusText) + when + '</div>'
       + '<div class="inp"><input type="number" inputmode="decimal" placeholder="录入" id="in-' + m.id + '">'
       + '<button class="btn sm" data-save="' + m.id + '">记</button></div>'
       + '</div>';
@@ -149,8 +155,7 @@ function renderBoard() {
     const v = parseFloat(inp.value);
     if (isNaN(v)) { toast('先填个数字'); return; }
     day(curDate).metrics[id] = v;
-    if (id === 'weight') { /* 起点不自动改，见下方说明 */ }
-    save(); renderBoard(); renderTrend(); toast('记好了');
+    save(); renderBoard(); renderTrend(); renderTree(); toast('记好了');
   });
 
   // 方向卡
@@ -186,13 +191,16 @@ function renderTrend() {
   }
   const W = 460, H = 150, padL = 40, padR = 12, padT = 16, padB = 28;
   const vals = hist.map(p => p.v);
-  const tgt = targetOf(m, curDate);
+  const hasTgt = m.mode !== 'observe';
+  const tgt = hasTgt ? m.target : null;
   let min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-  // 目标线只在与当前数据同一量级时纳入量程，否则（如库存目标 0、当前 300+）会把波动压扁
-  const dataSpan = max - min || 1;
-  const tgtNear = tgt >= min - dataSpan * 0.6 && tgt <= max + dataSpan * 0.6;
-  const tgtLine = tgtNear;
-  if (tgtLine) { min = Math.min(min, tgt); max = Math.max(max, tgt); }
+  // 目标线只在与当前数据同一量级时纳入量程，否则会把波动压扁
+  let tgtLine = false;
+  if (tgt != null) {
+    const dataSpan = max - min || 1;
+    tgtLine = tgt >= min - dataSpan * 0.6 && tgt <= max + dataSpan * 0.6;
+    if (tgtLine) { min = Math.min(min, tgt); max = Math.max(max, tgt); }
+  }
   if (min === max) { min -= 1; max += 1; }
   const span = max - min;
   const x = i => padL + (i / (hist.length - 1)) * (W - padL - padR);
@@ -220,7 +228,7 @@ function renderTrend() {
   s += '</svg>';
   box.innerHTML = s;
   leg.innerHTML = '<span><i style="background:#C1442E"></i>' + esc(m.name) + '</span>'
-    + '<span><i style="background:#2E7D5B"></i>目标 ' + (m.id === 'profit' ? '本季 ' : '') + tgt + '</span>';
+    + (tgtLine ? '<span><i style="background:#2E7D5B"></i>' + (m.mode === 'maintain' ? '维持 ' : '目标 ') + tgt + '</span>' : '');
 }
 
 /* ===== 安排 ===== */
@@ -285,27 +293,34 @@ function renderReview() {
 
 /* ===== 目标树 ===== */
 let treeLevel = 'month';
+function monthMetricVal(id, monthId) {
+  const keys = Object.keys(S.days)
+    .filter(k => k.slice(0, 7) === monthId && S.days[k].metrics && S.days[k].metrics[id] != null && S.days[k].metrics[id] !== '')
+    .sort();
+  if (!keys.length) return null;
+  return Number(S.days[keys[keys.length - 1]].metrics[id]);
+}
 function devHint(g, monthId) {
   if (!g.metric) return '';
-  const lt = latestMetric(g.metric);
-  if (!lt) return '';
-  const v = lt.val, t = g.target;
-  const reached = g.dirRule === 'lower' ? (v <= t) : (v >= t);
-  if (reached) return '<span class="dev good">✓ 已到 ' + v + (g.metric === 'profit' ? ' 元' : '') + '</span>';
   const [yy, mm] = monthId.split('-').map(Number);
-  const monthStart = new Date(yy, mm - 1, 1);
   const monthEnd = new Date(yy, mm, 0);
   const now = parseKey(todayKey());
-  if (now < monthStart) return ''; // 还没到这个月
-  if (now > monthEnd) return '<span class="dev bad">⚠ 月末未达标（记 ' + v + '，目标 ' + t + '）</span>';
-  // 当月：按时间进度给提示
-  const dayOfMonth = now.getDate(), daysInMonth = monthEnd.getDate();
-  const frac = dayOfMonth / daysInMonth;
-  const start = g.metric === 'stock' ? 359 : 0;
-  const should = start + (t - start) * frac;
-  const lagging = g.dirRule === 'lower' ? (v > should) : (v < should);
-  if (lagging && frac > 0.25) return '<span class="dev bad">⚠ 进度偏慢（现 ' + v + ' / 此时应约 ' + Math.round(should) + '）</span>';
-  return '<span class="dev good">节奏正常（现 ' + v + ' → 目标 ' + t + '）</span>';
+  if (now < new Date(yy, mm - 1, 1)) return ''; // 还没到这个月
+
+  if (g.dirRule === 'maintain') {
+    const lt = latestMetric(g.metric);
+    if (!lt) return '';
+    const d = Math.abs(lt.val - g.target);
+    return d <= (g.tolerance || 2)
+      ? '<span class="dev good">✓ 稳在 ' + g.target + ' 斤附近</span>'
+      : '<span class="dev bad">⚠ 偏离 ' + g.target + ' 约 ' + d + ' 斤</span>';
+  }
+  // 月度硬指标（如本月上架新品）：取该月录入值
+  const v = monthMetricVal(g.metric, monthId);
+  if (v == null) return '';
+  if (v >= g.target) return '<span class="dev good">✓ 本月已记 ' + v + ' / ' + g.target + '</span>';
+  if (now > monthEnd) return '<span class="dev bad">⚠ 该月记 ' + v + '，未达 ' + g.target + '</span>';
+  return '<span class="dev">本月已记 ' + v + ' / ' + g.target + '</span>';
 }
 function renderTree() {
   const q = quarterObj(curDate);
@@ -428,30 +443,12 @@ document.getElementById('opt-add').onclick = () => {
 
 document.getElementById('date-pick').onchange = e => {
   if (!e.target.value) return;
-  curDate = e.target.value; renderToday(); renderBoard(); renderTrend();
+  curDate = e.target.value; renderToday(); renderBoard(); renderTrend(); renderTree();
 };
 document.getElementById('note-save').onclick = () => {
   day(curDate).note = document.getElementById('note-input').value.trim();
   save(); renderReview(); toast('这句留好了');
 };
-
-// 体重起点可改（在看板数字区下方追加说明 + 修改入口），放在看板渲染后一次性注入
-function injectWeightCfg() {
-  const p = document.getElementById('v-board').querySelector('.note');
-  const wrap = document.createElement('div');
-  wrap.className = 'card';
-  wrap.style.padding = '10px 13px';
-  wrap.innerHTML = '<div class="row"><span style="font-size:12px;color:#8A8577;flex:1">体重起点（用于算进度）</span>'
-    + '<input type="number" id="wstart" style="width:74px;padding:5px 8px;font-size:12px" value="' + (S.cfg.weightStart || 121) + '">'
-    + '<button class="btn ghost sm" id="wsave">保存</button></div>'
-    + '<p class="note" style="margin-top:5px">默认 121（来自账号简介「121➡️105」）；若现在不是这个数，改了重算进度。</p>';
-  p.parentNode.insertBefore(wrap, p.nextSibling);
-  document.getElementById('wsave').onclick = () => {
-    const v = parseFloat(document.getElementById('wstart').value);
-    if (isNaN(v) || v <= 105) { toast('起点要大于 105'); return; }
-    S.cfg.weightStart = v; save(); renderBoard(); toast('起点已改');
-  };
-}
 
 // 导出 / 导入
 document.getElementById('btn-export').onclick = () => {
@@ -469,7 +466,7 @@ document.getElementById('file-import').onchange = e => {
     try {
       const o = JSON.parse(r.result);
       if (!o || !o.days) throw 0;
-      S = o; if (!S.cfg) S.cfg = { weightStart: 121 };
+      S = o; if (!S.cfg) S.cfg = {};
       if (!S.goalChecks) S.goalChecks = {}; if (!S.opts) S.opts = [];
       save(); renderToday(); renderBoard(); renderTrend(); renderTree(); renderOpt(); renderReview(); toast('恢复成功');
     } catch (err) { toast('文件格式不对'); }
@@ -479,5 +476,4 @@ document.getElementById('file-import').onchange = e => {
 
 // 初始化
 document.getElementById('subtitle').textContent = CONTENT.subtitle;
-injectWeightCfg();
 renderToday(); renderTree(); renderBoard(); renderTrend(); renderOpt(); renderPlan(); renderReview();

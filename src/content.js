@@ -1,166 +1,134 @@
-/* 小言 2027 总台 · 静态内容（忠实于年度总结报告；月度/周度为按季度目标推算的建议值，可调整） */
+/* 小言 2027 总台 · 正式版目标内容（以用户 2026-12-31 列出的目标为准）
+   未给具体数字/频率的阶段任务，均标注「建议节奏，可按实际调整」，不代编数字。 */
 const CONTENT = {
   title: '小言的 2027 总台',
-  subtitle: '方向 → 季 / 月 / 周 / 日 → 反馈 → 优化',
+  subtitle: '钱 / 身心 / 学习 / 育儿 → 季 / 月 / 周 / 日 → 反馈 → 优化',
 
-  // 三大方向
+  // 四大方向（按用户正式版顺序）
   directions: [
     {
-      id: 'money', tag: '方向一 · 钱', name: '清到 0 · 从亏到稳', color: 'green',
-      goal: '库存 359 → 0；月净利向 3 万爬坡（12-12 自定的北极星）',
-      path: 'Q1 ≥3,000 → Q2 ≥8,000 → Q3 ≥12,000 → Q4 冲 15,000+',
-      method: '每周二周报核算 → 三源诊断 → 单变量调广告（先否定→再降价→最后关停）'
+      id: 'money', tag: '方向一 · 钱', name: '创业 + 合伙 + 知识付费', color: 'green',
+      goal: '① 继续自己的亚马逊创业：每月上架 1 个新品，每周优化 1 次广告并核算 1 次利润；② 找老板合伙，看能否找到合适的人；③ 沉淀亚马逊知识付费：抖音发视频、写公众号、做知识星球、做培训体系和课程',
+      path: '三条腿走路：自有创业（稳现金流）→ 找合伙（借力）→ 知识付费（把经验沉淀成产品）',
+      method: '先做实创业与内容，合伙「先小额项目验证、不急于签长期」；知识付费按平台内闭环、不承诺结果'
     },
     {
-      id: 'name', tag: '方向二 · 名', name: '立起来 · 先练命中', color: 'coral',
-      goal: '双号周更，不追粉丝；质量看「30 天中位阅读 ≥300」',
-      path: '「小言在路上」周更视频 ≥45 期；「小言的爱与成长」周更 1~2 篇，主攻「把乱账讲清楚」',
-      method: '星球/陪跑推迟到 Q3 决策点：净增关注≥100 且有人主动问才开'
+      id: 'body', tag: '方向二 · 身心', name: '维持 110 斤', color: 'coral',
+      goal: '继续减肥，维持在 110 斤即可（维持，不是继续往下减）',
+      path: '用已验证的「慢慢瘦三不」维持：不买特别食材、不换衣服运动、不算卡路里；饭后走 10 分钟做保底',
+      method: '看趋势不看单日，月波动 ±2 斤内都算稳，不称重焦虑'
     },
     {
-      id: 'self', tag: '方向三 · 己', name: '稳得住 · 不透支', color: 'amber',
-      goal: '年底 105 斤（月降≤2 斤健康线）；日记覆盖 ≥80%',
-      path: '漏了不算断；儿子的成长书每月顺手攒一章，不设 KPI；股息池照常自动跑',
-      method: '不节食、不算卡路里，按慢慢瘦「三不」；全年不新增交易系统'
+      id: 'learn', tag: '方向三 · 学习', name: '读书 + 投资理财系统', color: 'amber',
+      goal: '① 用「读书陪跑器」每周阅读 1 本书；② 搭建投资理财系统',
+      path: '读书按每周 1 本稳定推进（全年约 50+ 本）；投资理财系统沿用已有的持仓账本 / 股息股池 / 投资组合表，补齐规则并定期复盘',
+      method: '读书用陪跑器走「读完→实践→复习」闭环；投资系统只按既定规则运行，不新增交易系统'
+    },
+    {
+      id: 'kid', tag: '方向四 · 育儿', name: '每天陪儿子识字 + 英语', color: 'blue',
+      goal: '坚持每天陪儿子学识字和英语',
+      path: '绑定固定时段（如睡前 10 分钟），每天识字 + 英语各来一点；用「小猴子成长记」顺手留痕',
+      method: '不打分不考核，只做一项也算没断；内容按孩子状态灵活调整'
     }
   ],
 
-  // 季度战役
+  // 季度战役（阶段任务为建议节奏，可按实际调整）
   quarters: [
-    { q: 'Q1', title: '定型 + 攻坚', items: ['库存 ≤150，月净利 ≥3,000', '双账号周更节奏跑满 12 周', '「第一笔钱」系列 4 条视频发完'], profitTarget: 3000, stockTarget: 150 },
-    { q: 'Q2', title: '见钱 + 见人', items: ['月净利 ≥8,000，库存 ≤80', '4 月底数据校准：中位阅读<200 只改选题不改频率', '尝试第一件低成本实物（纸质记录本）'], profitTarget: 8000, stockTarget: 80 },
-    { q: 'Q3', title: '收网 + 放大', items: ['库存 ≤50，月净利 ≥12,000', '星球/陪跑决策点（净增≥100 且有人问才开）', '旺季前固化内容排期'], profitTarget: 12000, stockTarget: 50 },
-    { q: 'Q4', title: '清零 + 收官', items: ['库存 = 0，月净利冲 15,000+', '成长书 2027 卷打印成册', '年度复盘 + 2028 规划'], profitTarget: 15000, stockTarget: 0 }
-  ],
-
-  // 月度里程碑（按季度目标线性拆的建议值，可调整；metric+target 用于自动算进度/偏离）
-  // dir: money / name / self
-  months: [
-    { id: '2027-01', q: 'Q1', label: '1 月', goals: [
-      { id: 'm01-stock', dir: 'money', text: '库存 ≤260', metric: 'stock', target: 260, dirRule: 'lower' },
-      { id: 'm01-profit', dir: 'money', text: '月净利 ≥1,000（起步）', metric: 'profit', target: 1000, dirRule: 'higher' },
-      { id: 'm01-name', dir: 'name', text: '双号周更跑满 4 周；「第一笔钱」系列发前 2 条' },
-      { id: 'm01-self', dir: 'self', text: '日记 ≥80%；按慢慢瘦「三不」起步，不称体重焦虑' }
+    { q: 'Q1', title: '定型 + 起步', items: [
+      '钱：每月 1 新品（共 3 个）；每周优化广告+核算利润；梳理合伙目标人选、抖音/公众号稳定更新、知识星球筹备',
+      '身心：体重稳在 110 斤',
+      '学习：读书陪跑器每周 1 本（约 12~13 本）；盘点现有账户/股息池，搭投资系统框架',
+      '育儿：每天陪识字 + 英语'
     ]},
-    { id: '2027-02', q: 'Q1', label: '2 月', goals: [
-      { id: 'm02-stock', dir: 'money', text: '库存 ≤205', metric: 'stock', target: 205, dirRule: 'lower' },
-      { id: 'm02-profit', dir: 'money', text: '月净利 ≥2,000', metric: 'profit', target: 2000, dirRule: 'higher' },
-      { id: 'm02-name', dir: 'name', text: '双号周更满 4 周；「第一笔钱」后 2 条发完' },
-      { id: 'm02-self', dir: 'self', text: '日记 ≥80%；体重月降 ≤2 斤' }
+    { q: 'Q2', title: '推进 + 验证', items: [
+      '钱：继续每月 1 新品；与潜在合伙人面谈推进；知识星球开张、课程/培训体系出雏形',
+      '身心：维持 110 斤',
+      '学习：每周 1 本；投资系统补齐记录与再平衡规则',
+      '育儿：每天陪识字 + 英语，用成长书留痕'
     ]},
-    { id: '2027-03', q: 'Q1', label: '3 月', goals: [
-      { id: 'm03-stock', dir: 'money', text: '库存 ≤150（Q1 达标）', metric: 'stock', target: 150, dirRule: 'lower' },
-      { id: 'm03-profit', dir: 'money', text: '月净利 ≥3,000（Q1 达标）', metric: 'profit', target: 3000, dirRule: 'higher' },
-      { id: 'm03-name', dir: 'name', text: 'Q1 12 周周更跑满，做一次季度数据复盘' },
-      { id: 'm03-self', dir: 'self', text: '日记 ≥80%；成长书 2027 卷攒第 1 章' }
+    { q: 'Q3', title: '决策 + 成型', items: [
+      '钱：合伙做决策（落地或暂缓，先小额项目验证）；知识星球 + 培训体系/课程正式成型',
+      '身心：维持 110 斤',
+      '学习：每周 1 本；投资系统按规则跑通并季度复盘',
+      '育儿：每天陪识字 + 英语'
     ]},
-    { id: '2027-04', q: 'Q2', label: '4 月', goals: [
-      { id: 'm04-stock', dir: 'money', text: '库存 ≤120', metric: 'stock', target: 120, dirRule: 'lower' },
-      { id: 'm04-profit', dir: 'money', text: '月净利 ≥4,500', metric: 'profit', target: 4500, dirRule: 'higher' },
-      { id: 'm04-name', dir: 'name', text: '4 月底数据校准：中位阅读<200 只改选题不改频率' },
-      { id: 'm04-self', dir: 'self', text: '日记 ≥80%；体重月降 ≤2 斤' }
-    ]},
-    { id: '2027-05', q: 'Q2', label: '5 月', goals: [
-      { id: 'm05-stock', dir: 'money', text: '库存 ≤100', metric: 'stock', target: 100, dirRule: 'lower' },
-      { id: 'm05-profit', dir: 'money', text: '月净利 ≥6,000', metric: 'profit', target: 6000, dirRule: 'higher' },
-      { id: 'm05-name', dir: 'name', text: '第一件低成本实物（纸质记录本）做出来' },
-      { id: 'm05-self', dir: 'self', text: '日记 ≥80%；成长书攒第 2 章' }
-    ]},
-    { id: '2027-06', q: 'Q2', label: '6 月', goals: [
-      { id: 'm06-stock', dir: 'money', text: '库存 ≤80（Q2 达标）', metric: 'stock', target: 80, dirRule: 'lower' },
-      { id: 'm06-profit', dir: 'money', text: '月净利 ≥8,000（Q2 达标）', metric: 'profit', target: 8000, dirRule: 'higher' },
-      { id: 'm06-name', dir: 'name', text: '半年数据复盘，定下半年选题线' },
-      { id: 'm06-self', dir: 'self', text: '日记 ≥80%；半年身体状态回看' }
-    ]},
-    { id: '2027-07', q: 'Q3', label: '7 月', goals: [
-      { id: 'm07-stock', dir: 'money', text: '库存 ≤65', metric: 'stock', target: 65, dirRule: 'lower' },
-      { id: 'm07-profit', dir: 'money', text: '月净利 ≥9,500', metric: 'profit', target: 9500, dirRule: 'higher' },
-      { id: 'm07-name', dir: 'name', text: '旺季前固化内容排期；中位阅读向 300 靠' },
-      { id: 'm07-self', dir: 'self', text: '日记 ≥80%；体重月降 ≤2 斤' }
-    ]},
-    { id: '2027-08', q: 'Q3', label: '8 月', goals: [
-      { id: 'm08-stock', dir: 'money', text: '库存 ≤55', metric: 'stock', target: 55, dirRule: 'lower' },
-      { id: 'm08-profit', dir: 'money', text: '月净利 ≥11,000', metric: 'profit', target: 11000, dirRule: 'higher' },
-      { id: 'm08-name', dir: 'name', text: '双号周更不断；记录净增关注与主动询问' },
-      { id: 'm08-self', dir: 'self', text: '日记 ≥80%；成长书攒第 3 章' }
-    ]},
-    { id: '2027-09', q: 'Q3', label: '9 月', goals: [
-      { id: 'm09-stock', dir: 'money', text: '库存 ≤50（Q3 达标）', metric: 'stock', target: 50, dirRule: 'lower' },
-      { id: 'm09-profit', dir: 'money', text: '月净利 ≥12,000（Q3 达标）', metric: 'profit', target: 12000, dirRule: 'higher' },
-      { id: 'm09-name', dir: 'name', text: '星球/陪跑决策点（净增≥100 且有人主动问才开）' },
-      { id: 'm09-self', dir: 'self', text: '日记 ≥80%；Q3 复盘' }
-    ]},
-    { id: '2027-10', q: 'Q4', label: '10 月', goals: [
-      { id: 'm10-stock', dir: 'money', text: '库存 ≤30', metric: 'stock', target: 30, dirRule: 'lower' },
-      { id: 'm10-profit', dir: 'money', text: '月净利 ≥13,000', metric: 'profit', target: 13000, dirRule: 'higher' },
-      { id: 'm10-name', dir: 'name', text: '旺季内容节奏保持；周更不断' },
-      { id: 'm10-self', dir: 'self', text: '日记 ≥80%；成长书 2027 卷开始收尾' }
-    ]},
-    { id: '2027-11', q: 'Q4', label: '11 月', goals: [
-      { id: 'm11-stock', dir: 'money', text: '库存 ≤10', metric: 'stock', target: 10, dirRule: 'lower' },
-      { id: 'm11-profit', dir: 'money', text: '月净利 ≥14,000', metric: 'profit', target: 14000, dirRule: 'higher' },
-      { id: 'm11-name', dir: 'name', text: '双号周更；沉淀年度爆款选题' },
-      { id: 'm11-self', dir: 'self', text: '日记 ≥80%；体重向 105 收尾' }
-    ]},
-    { id: '2027-12', q: 'Q4', label: '12 月', goals: [
-      { id: 'm12-stock', dir: 'money', text: '库存 = 0（清仓完成）', metric: 'stock', target: 0, dirRule: 'lower' },
-      { id: 'm12-profit', dir: 'money', text: '月净利 ≥15,000（冲 3 万北极星）', metric: 'profit', target: 15000, dirRule: 'higher' },
-      { id: 'm12-name', dir: 'name', text: '年度内容数据复盘' },
-      { id: 'm12-self', dir: 'self', text: '成长书 2027 卷打印成册 + 年度复盘 + 2028 规划' }
+    { q: 'Q4', title: '收官 + 复盘', items: [
+      '钱：全年 12 个新品收官；知识付费产品（星球+课程）稳定运营；年度复盘',
+      '身心：年底仍稳在 110 斤',
+      '学习：全年 50+ 本；投资系统年度核算',
+      '育儿：成长书 2027 卷打印成册'
     ]}
   ],
 
+  // 月度里程碑（每月 4 条，对应四板块；带 metric 的自动算偏离）
+  months: [1,2,3,4,5,6,7,8,9,10,11,12].map(m => {
+    const id = '2027-' + String(m).padStart(2, '0');
+    return {
+      id, q: 'Q' + Math.ceil(m / 3), label: m + ' 月',
+      goals: [
+        { id: 'm' + String(m).padStart(2,'0') + '-new', dir: 'money', text: '本月上架 1 个新品；每周优化 1 次广告 + 核算 1 次利润', metric: 'newProduct', target: 1, dirRule: 'higher' },
+        { id: 'm' + String(m).padStart(2,'0') + '-body', dir: 'body', text: '体重维持在 110 斤', metric: 'weight', target: 110, dirRule: 'maintain' },
+        { id: 'm' + String(m).padStart(2,'0') + '-learn', dir: 'learn', text: '每周读 1 本书（本月约 4 本）；投资系统按季度推进' },
+        { id: 'm' + String(m).padStart(2,'0') + '-kid', dir: 'kid', text: '每天陪儿子识字 + 英语' }
+      ]
+    };
+  }),
+
   // 周度节奏（按方向，配合 weeklyActions）
   weekRhythm: [
-    { dir: 'money', text: '周二上传周报→核算→一页行动清单；按当月库存目标均摊到每周清货（建议每周约 8~10 件，Q1）' },
-    { dir: 'name', text: '「小言在路上」1 条视频 + 「爱与成长」1~2 篇；周日 10 分钟周复盘看 30 天中位阅读' },
-    { dir: 'self', text: '慢慢瘦保底项每天做；周末一个小尝试；每周称一次体重只看趋势不评判' }
+    { dir: 'money', text: '周二优化 1 次广告 + 核算 1 次利润（亚马逊工作台）；抖音视频、公众号文章按自己的节奏持续更新（频率自定，不硬设数字）' },
+    { dir: 'body', text: '每天慢慢瘦保底动作，维持 110 斤；每周固定看一次体重趋势，不因单日波动调整' },
+    { dir: 'learn', text: '用「读书陪跑器」读完本周 1 本书，走「读完→实践→复习」；投资系统按既定规则维护' },
+    { dir: 'kid', text: '每天陪儿子识字 + 英语，固定时段绑定，只做一项也算没断' }
   ],
 
   // 每日动作
   dailyActions: [
-    { id: 'diary', name: '三行日记', desc: '【瞬间】【我试的一个小动作】【结果／还没看】', tool: '今日记录 jinri-jilu' },
-    { id: 'slim', name: '慢慢瘦保底 1 项', desc: '饭后走 10 分钟就算数，只做一项也没断', tool: '慢慢瘦 / 轻盈日记' },
-    { id: 'lihen', name: '留痕两下（可选）', desc: '通勤／等电梯，记情境 + 余味', tool: '留痕' }
+    { id: 'kid', name: '陪儿子识字 + 英语', desc: '固定时段（如睡前 10 分钟），每天来一点，只做一项也算没断', tool: '小猴子成长记（可留痕）' },
+    { id: 'slim', name: '慢慢瘦保底 1 项（维持 110）', desc: '饭后走 10 分钟就算数，维持不反弹', tool: '慢慢瘦 / 轻盈日记' },
+    { id: 'note', name: '一句话反馈（可选）', desc: '今天哪件事往前走了一点，或卡在哪', tool: '本总台「今日」' }
   ],
 
   // 每周动作（按星期几出现，0=周日 ... 6=周六）
   weeklyActions: [
-    { id: 'report', name: '周报核算', desc: '上传周报 → 核算 → 一页行动清单', tool: '亚马逊工作台', days: [2] },
-    { id: 'review', name: '10 分钟周复盘', desc: '看「今天往哪条线走了吗」', tool: '今日记录·周复盘', days: [0] },
-    { id: 'try', name: '一个周末小尝试', desc: '兴趣探索，不算 KPI', tool: '12-07 项目照旧', days: [0, 6] }
+    { id: 'ads', name: '优化广告 + 核算利润', desc: '优化 1 次广告、核算 1 次利润数据', tool: '亚马逊工作台', days: [2] },
+    { id: 'book', name: '读完本周 1 本书', desc: '用读书陪跑器走完读完→实践→复习', tool: '读书陪跑器', days: [0] },
+    { id: 'review', name: '10 分钟周复盘', desc: '看进度、找卡点、记一条优化', tool: '本总台「优化」', days: [0] }
   ],
 
-  // 关键数字
+  // 关键数字（4 张卡，直接对应正式目标）
+  // mode: upto(达到目标)/maintain(维持区间)/observe(仅记录)
   metrics: [
-    { id: 'stock', name: '剩余库存', unit: '件', start: 359, target: 0, lowerBetter: true, hint: '359 → 0，进度以工作台最新数据为准' },
-    { id: 'profit', name: '本月净利', unit: '元', start: 0, target: 3000, lowerBetter: false, dynamicTarget: true, hint: '目标按当前季度自动切换，北极星 3 万/月' },
-    { id: 'read', name: '30天中位阅读', unit: '次', start: 0, target: 300, lowerBetter: false, hint: '双号 30 天累计阅读中位数 ≥300' },
-    { id: 'weight', name: '体重', unit: '斤', start: 121, target: 105, lowerBetter: true, hint: '起点可在看板改；月降 ≤2 斤为健康线' }
+    { id: 'newProduct', name: '本月上架新品', unit: '个', target: 1, mode: 'upto', hint: '每月上架 1 个新品；月初重新从 0 记' },
+    { id: 'weight', name: '体重', unit: '斤', target: 110, tolerance: 2, start: 110, mode: 'maintain', hint: '维持在 110 斤即可，±2 斤内算稳' },
+    { id: 'books', name: '本年已读书', unit: '本', target: 52, mode: 'upto', hint: '读书陪跑器每周 1 本，全年约 52 本' },
+    { id: 'profit', name: '本月净利', unit: '元', target: null, mode: 'observe', hint: '仅记录观察，不设硬目标' }
   ],
 
   // 不做清单
   donts: [
-    '不新增任何月费订阅工具（Sif / H10 / 优麦云类）',
-    '不做需要资质认证的事，不承诺结果的课程收费',
+    '不新增任何月费订阅工具（Sif / H10 / 优麦云类，沿用已有工具+免费数据源）',
+    '不为了凑「每月 1 个」而上没算过账、不赚钱的新品（先小批量验证再补货）',
+    '找合伙不急于注资或签长期协议，先小额项目合作验证人',
+    '知识付费不做需资质认证的事、不承诺结果，收费走平台内闭环',
     '不在笔记／评论里贴站外链接（导流高风险）',
-    '不写老公儿子的具体事件（11-24 定的隐私边界）',
-    '数据差时禁止加更「发泄式补偿」，只允许改选题',
+    '不写老公儿子的具体事件（隐私边界）',
     '不新开第 26 个工具，除非先停掉一个旧的'
   ],
 
   // 风险预案
   risks: [
-    { risk: '现金流吃紧', signal: '连续 3 个月月净利 <2,000 且库存下降 <30%', plan: '重估清仓策略（降价加速／换渠道清），不硬扛；清仓是止损不是面子' },
-    { risk: '数据低迷自我怀疑', signal: '连续 4 周单篇阅读 <100', plan: '只允许带 30 天窗口复盘选题，禁止发「我是不是不适合」的结论' },
-    { risk: '健康反弹', signal: '月降 >2 斤或出现节食冲动', plan: '回慢慢瘦「三不」原则；PCOS 减脂慢就是快' },
-    { risk: '家庭时间被挤占', signal: '一周 3 天以上 23 点后还在发内容', plan: '自动降档：内容周更改双周更，优先还给出觉和儿子' }
+    { risk: '新品占资金 / 压库存', signal: '连续 2 个月新品没跑出单或补货后滞销', plan: '单品小批量上架验证，算得过账再补货；清货与上新两条线分开算账' },
+    { risk: '合伙遇人不淑 / 谈不拢', signal: '对方诉求不清或要一次性投入大资金', plan: '先小额项目合作验证，不急于注资、不签长期；谈不拢就回到自有创业，不硬凑' },
+    { risk: '知识付费变现慢', signal: '星球/课程长期没起色、消耗大量精力', plan: '先把创业和文章内容做实，产品按平台内闭环、不承诺结果；变现是结果不是 KPI' },
+    { risk: '体重反弹 / 称重焦虑', signal: '偏离 110 超过 2 斤或出现节食冲动', plan: '回「慢慢瘦三不」，看周趋势不看单日；维持优先，不突击' },
+    { risk: '多线挤占、育儿断档', signal: '一周 3 天以上没陪儿子或 23 点后还在忙', plan: '优先保三条主线：每天识字英语 + 每周广告核算 + 每周 1 本书，其余可降档' }
   ],
 
-  // 年度三句话
+  // 年度三句话（按正式版目标重写）
   ending: [
-    '先清到 0，再谈从 0 到 1',
-    '信任是副产品，记录是主产品',
-    '多来几个三分钟——但每个三分钟，都落在同一条线上'
+    '一个个新品上，一周一周账算清',
+    '陪伴和读书，是复利最高的两件事',
+    '多来几个三分钟——落在钱、身心、学习、育儿这四条线上'
   ]
 };

@@ -45,7 +45,7 @@
   <!-- 目标树 -->
   <div class="view" id="v-tree">
     <div class="sechead"><h2>四级目标树</h2><span class="tag" id="tree-q"></span></div>
-    <p class="note" style="margin-top:2px">方向 → 季 → 月 → 周 → 日。月度是我按季度拆的<strong>建议值</strong>，可随时改；点月度条目勾选达成。</p>
+    <p class="note" style="margin-top:2px">按你 2027 正式版目标拆成季 / 月 / 周 / 日。阶段任务标「建议节奏」可随时改；点月度条目勾选达成。</p>
 
     <div class="chips" id="tree-level">
       <span class="chip on" data-l="month">月度里程碑</span>
@@ -57,7 +57,7 @@
     <div id="tree-week" style="display:none"></div>
     <div id="tree-day" style="display:none"></div>
 
-    <div class="sechead"><h2>季度战役</h2><span class="tag">每季只盯 3 件事</span></div>
+    <div class="sechead"><h2>季度战役</h2><span class="tag">阶段任务为建议节奏</span></div>
     <div id="tree-quarters"></div>
   </div>
 
@@ -65,7 +65,7 @@
   <div class="view" id="v-board">
     <div class="sechead"><h2>关键数字</h2><span class="tag" id="quarter-now"></span></div>
     <div class="mgrid" id="metric-grid"></div>
-    <p class="note">每个数字取最近一次录入值。库存/体重越低越好；净利目标随当前季度自动切换。</p>
+    <p class="note">新品、净利按当月录入；体重看是否稳在 110；已读书为本年累计。</p>
 
     <div class="sechead"><h2>趋势</h2><span class="tag" id="trend-tag"></span></div>
     <div class="chartbox">
@@ -74,7 +74,7 @@
       <div class="legend" id="trend-legend"></div>
     </div>
 
-    <div class="sechead"><h2>三大方向</h2><span class="tag">对照执行</span></div>
+    <div class="sechead"><h2>四大方向</h2><span class="tag">对照执行</span></div>
     <div id="dir-list"></div>
   </div>
 
@@ -87,12 +87,13 @@
       <div class="opt-form">
         <div class="row" style="margin-bottom:8px" id="opt-dir">
           <span class="chip on" data-d="money">钱</span>
-          <span class="chip" data-d="name">名</span>
-          <span class="chip" data-d="self">己</span>
+          <span class="chip" data-d="body">身心</span>
+          <span class="chip" data-d="learn">学习</span>
+          <span class="chip" data-d="kid">育儿</span>
         </div>
-        <input type="text" id="opt-problem" placeholder="卡在哪 / 发现什么问题（如：3月过半库存还 230）">
-        <input type="text" id="opt-cause" placeholder="可能原因（如：清货动作没排进每周）" style="margin-top:7px">
-        <input type="text" id="opt-action" placeholder="怎么调整（如：每周二定 2 个 SKU 降价）" style="margin-top:7px">
+        <input type="text" id="opt-problem" placeholder="卡在哪 / 发现什么问题（如：本月还没上新）">
+        <input type="text" id="opt-cause" placeholder="可能原因（如：选品卡在验证阶段）" style="margin-top:7px">
+        <input type="text" id="opt-action" placeholder="怎么调整（如：周二固定留 1 小时选品）" style="margin-top:7px">
         <div class="row" style="margin-top:9px;justify-content:flex-end">
           <button class="btn brick sm" id="opt-add">记一条优化</button>
         </div>

@@ -1,4 +1,4 @@
-const CACHE='xy-2027-hub-9b8a256768';
+const CACHE='xy-2027-hub-61a3767a8e';
 const FILES=['./','./index.html','./apple-touch-icon.png','./manifest.json'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())
