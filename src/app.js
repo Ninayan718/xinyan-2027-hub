@@ -245,6 +245,7 @@ function renderPlan() {
       + '<div class="ds">' + esc(a.desc) + '</div><span class="tool">' + esc(a.tool) + '</span></div></div>';
   });
   document.getElementById('plan-acts').innerHTML = h;
+
   document.getElementById('plan-donts').innerHTML = CONTENT.donts.map(x => '<li>' + esc(x) + '</li>').join('');
   document.getElementById('plan-risks').innerHTML = CONTENT.risks.map(r =>
     '<div class="ri"><div class="r">' + esc(r.risk) + '</div>'
@@ -282,7 +283,7 @@ function renderReview() {
     cells += '<div class="cell ' + cls + '" title="' + k + ' · ' + n + ' 项">' + dt.getDate() + '</div>';
   }
   document.getElementById('heat').innerHTML = cells;
-  document.getElementById('heat-note').textContent = '近 35 天：有动作 ' + any + ' 天，其中做满 2 项及以上 ' + full + ' 天。（每日固定动作 3 项，图上数字是日期）';
+  document.getElementById('heat-note').textContent = '近 35 天：有动作 ' + any + ' 天，其中做满 2 项及以上 ' + full + ' 天。（徽标数字是日期；做满 2 项算「全做」，只做一项也算没断）';
 
   // 反馈流
   const notes = allKeys.filter(k => (S.days[k].note || '').trim()).sort().reverse();

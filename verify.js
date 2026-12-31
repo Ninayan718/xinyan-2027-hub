@@ -62,6 +62,9 @@ seed.opts = [{ id: '1', date: '2027-01-18', dir: 'money', by: '复盘', problem:
   await page.click('.tabbar .tb[data-v="board"]');
   await new Promise(r => setTimeout(r, 120));
   console.log('trend polylines:', await page.$eval('#trend-chart', e => e.querySelectorAll('polyline').length));
+  await page.click('.tabbar .tb[data-v="plan"]');
+  await new Promise(r => setTimeout(r, 120));
+  console.log('plan板块 calendar/body/reading:', !!(await page.$('#plan-calendar')), !!(await page.$('#plan-body')), !!(await page.$('#plan-reading')));
   console.log('pageerrors:', errs.length ? errs : 'none');
   await browser.close();
 })();
