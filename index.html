@@ -293,6 +293,12 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
     <div class="sechead"><h2>每日 / 每周动作</h2><span class="tag">复用已有工具</span></div>
     <div class="card" id="plan-acts"></div>
 
+    <div class="sechead"><h2>身心 · 运动 + 饮食</h2><span class="tag">维持 110 斤</span></div>
+    <div id="plan-body"></div>
+
+    <div class="sechead"><h2>阅读时间</h2><span class="tag">每周 1 本</span></div>
+    <div id="plan-reading"></div>
+
     <div class="sechead"><h2>不做清单</h2><span class="tag">比做清单更重要</span></div>
     <div class="card" style="padding:6px 15px"><ul class="list x" id="plan-donts"></ul></div>
 
@@ -412,32 +418,65 @@ const CONTENT = {
         { id: 'm' + String(m).padStart(2,'0') + '-new', dir: 'money', text: '本月上架 1 个新品；每周优化 1 次广告 + 核算 1 次利润', metric: 'newProduct', target: 1, dirRule: 'higher' },
         { id: 'm' + String(m).padStart(2,'0') + '-body', dir: 'body', text: '体重维持在 110 斤', metric: 'weight', target: 110, dirRule: 'maintain' },
         { id: 'm' + String(m).padStart(2,'0') + '-learn', dir: 'learn', text: '每周读 1 本书（本月约 4 本）；投资系统按季度推进' },
-        { id: 'm' + String(m).padStart(2,'0') + '-kid', dir: 'kid', text: '每天陪儿子识字 + 英语' }
+        { id: 'm' + String(m).padStart(2,'0') + '-kid', dir: 'kid', text: '每天陪儿子识字 + 英语；记一条成长故事' }
       ]
     };
   }),
 
   // 周度节奏（按方向，配合 weeklyActions）
   weekRhythm: [
-    { dir: 'money', text: '周二优化 1 次广告 + 核算 1 次利润（亚马逊工作台）；抖音视频、公众号文章按自己的节奏持续更新（频率自定，不硬设数字）' },
-    { dir: 'body', text: '每天慢慢瘦保底动作，维持 110 斤；每周固定看一次体重趋势，不因单日波动调整' },
-    { dir: 'learn', text: '用「读书陪跑器」读完本周 1 本书，走「读完→实践→复习」；投资系统按既定规则维护' },
-    { dir: 'kid', text: '每天陪儿子识字 + 英语，固定时段绑定，只做一项也算没断' }
+    { dir: 'money', text: '周二优化 1 次广告 + 核算 1 次利润（亚马逊工作台）；抖音视频 ≥1 条、公众号文章 ≥1 篇，每周各至少更新 1 次' },
+    { dir: 'body', text: '按「安排」页的运动+饮食方案做，每天保底饭后走 10 分钟；每周固定看一次体重趋势，±2 斤内算稳' },
+    { dir: 'learn', text: '每周读 1 本书：按「安排」页的阅读时间每天 15~20 分钟，用「读书陪跑器」走「读完→实践→复习」；投资系统按既定规则维护' },
+    { dir: 'kid', text: '每天陪儿子识字 + 英语，顺手记一条成长故事；固定时段绑定，只做一项也算没断' }
   ],
 
   // 每日动作
   dailyActions: [
-    { id: 'kid', name: '陪儿子识字 + 英语', desc: '固定时段（如睡前 10 分钟），每天来一点，只做一项也算没断', tool: '小猴子成长记（可留痕）' },
-    { id: 'slim', name: '慢慢瘦保底 1 项（维持 110）', desc: '饭后走 10 分钟就算数，维持不反弹', tool: '慢慢瘦 / 轻盈日记' },
-    { id: 'note', name: '一句话反馈（可选）', desc: '今天哪件事往前走了一点，或卡在哪', tool: '本总台「今日」' }
+    { id: 'diary', name: '写日记', desc: '三行日记【瞬间】【我试的一个小动作】【结果／还没看】，或自由写', tool: '今日记录 jinri-jilu' },
+    { id: 'kidstory', name: '记一条儿子的成长故事', desc: '今天他说了什么、做了什么、哪句原话值得留，一两行就够', tool: '小猴子成长记' },
+    { id: 'kid', name: '陪儿子识字 + 英语', desc: '固定时段（如睡前 10 分钟），每天来一点，只做一项也算没断', tool: '小猴子成长记' },
+    { id: 'body', name: '运动 + 饮食保底', desc: '详见「安排」页：饭后走 10 分钟 + 先吃菜最后吃主食、主食少盛一拳', tool: '慢慢瘦 / 轻盈日记' },
+    { id: 'read', name: '阅读 15~20 分钟', desc: '详见「安排」页的阅读时间，每周凑够 1 本书', tool: '读书陪跑器' }
   ],
 
   // 每周动作（按星期几出现，0=周日 ... 6=周六）
   weeklyActions: [
     { id: 'ads', name: '优化广告 + 核算利润', desc: '优化 1 次广告、核算 1 次利润数据', tool: '亚马逊工作台', days: [2] },
+    { id: 'douyin', name: '抖音视频 ≥1 条', desc: '本周至少发布 1 条抖音视频', tool: '抖音', days: [5] },
+    { id: 'gzh', name: '公众号文章 ≥1 篇', desc: '本周至少发布 1 篇公众号文章', tool: '公众号', days: [6] },
     { id: 'book', name: '读完本周 1 本书', desc: '用读书陪跑器走完读完→实践→复习', tool: '读书陪跑器', days: [0] },
     { id: 'review', name: '10 分钟周复盘', desc: '看进度、找卡点、记一条优化', tool: '本总台「优化」', days: [0] }
   ],
+
+  // 身心：运动 + 饮食规划（维持 110，零额外成本、嵌进生活动线、不算卡路里）
+  bodyPlan: {
+    principle: '目标是「维持 110 斤」，不是继续减。沿用你验证过的「慢慢瘦三不」：不买特别的菜、不换衣服运动、不算卡路里/克数；只做一项也算没断。',
+    exercise: [
+      { name: '饭后走 10 分钟', when: '每天三餐后任选一餐', note: '保底项，只做这一件也算没断；嵌在饭后动线上，不用换衣服' },
+      { name: '通勤 / 等电梯多走、多站', when: '日常碎片', note: '能走楼梯不走电梯、等电梯时踮脚或站直，零成本不占整块时间' },
+      { name: '陪儿子时一起动', when: '每天陪娃', note: '追跑、拍球、一起拉伸，把陪玩顺带变成活动量，一举两得' },
+      { name: '状态好时加 5~10 分钟', when: '自选', note: '原地踏步、深蹲、跟练视频都行；不加也完全没关系，维持优先' }
+    ],
+    diet: [
+      { name: '先吃菜 → 肉蛋 → 最后主食', when: '每餐', note: '进食顺序先饱腹，主食自然少吃，不用刻意克制' },
+      { name: '主食少盛一拳', when: '每餐', note: '少盛一点、不够再添；不称重不算卡路里' },
+      { name: '今天没喝含糖饮料', when: '每天', note: '奶茶/含糖咖啡算一项，能不喝就不喝，不为难自己' },
+      { name: '家里正常吃、不买特殊食材', when: '每天', note: '不搞健身餐、不额外备餐，维持原来饮食结构即可' },
+      { name: '体重每周固定看一次趋势', when: '每周', note: '110±2 斤内都算稳，不因单日波动调整，不称重焦虑' }
+    ]
+  },
+
+  // 阅读时间安排（每周 1 本 ≈ 每天 15~20 分钟）
+  readingPlan: {
+    principle: '用「读书陪跑器」每周读完 1 本，拆到每天固定 15~20 分钟（约 8~10 页），比周末突击更稳；时间可按你实际作息挪。',
+    slots: [
+      { when: '主时段 · 睡前 20 分钟', what: '儿子睡后、自己睡前，把刷手机换成读书', note: '正好配合「陪儿子睡觉会早睡」的节奏，读完即睡' },
+      { when: '备选 · 午休或通勤 15 分钟', what: '白天碎片补一段', note: '某天太累没读，用这个时段补，不算断' },
+      { when: '补足 · 周六泡茶时段', what: '安静读 30~40 分钟', note: '一周没读完时，周末泡茶时一次补齐' }
+    ],
+    rhythm: '周一开读 → 每天推进一点 → 周日读完并做「读完→实践→复习」，更新看板「本年已读书」。读不进去可换书，不硬啃。'
+  },
 
   // 关键数字（4 张卡，直接对应正式目标）
   // mode: upto(达到目标)/maintain(维持区间)/observe(仅记录)
@@ -725,6 +764,33 @@ function renderPlan() {
       + '<div class="ds">' + esc(a.desc) + '</div><span class="tool">' + esc(a.tool) + '</span></div></div>';
   });
   document.getElementById('plan-acts').innerHTML = h;
+
+  // 身心：运动 + 饮食
+  const bp = CONTENT.bodyPlan;
+  let bh = '<div class="card"><p style="font-size:12px;color:#8A8577;margin-bottom:8px">' + esc(bp.principle) + '</p>'
+    + '<h4 style="margin-top:4px">运动</h4>';
+  bp.exercise.forEach((e, i) => {
+    bh += '<div class="act"><div class="info"><div class="nm">' + (i === 0 ? '<span class="badge">保底</span>' : '') + esc(e.name) + '</div>'
+      + '<div class="ds">' + esc(e.when) + '　' + esc(e.note) + '</div></div></div>';
+  });
+  bh += '<h4 style="margin-top:14px">饮食</h4>';
+  bp.diet.forEach(d => {
+    bh += '<div class="act"><div class="info"><div class="nm">' + esc(d.name) + '</div>'
+      + '<div class="ds">' + esc(d.when) + '　' + esc(d.note) + '</div></div></div>';
+  });
+  bh += '</div>';
+  document.getElementById('plan-body').innerHTML = bh;
+
+  // 阅读时间安排
+  const rp = CONTENT.readingPlan;
+  let rh = '<div class="card"><p style="font-size:12px;color:#8A8577;margin-bottom:8px">' + esc(rp.principle) + '</p>';
+  rp.slots.forEach(s => {
+    rh += '<div class="act"><div class="info"><div class="nm">' + esc(s.when) + '</div>'
+      + '<div class="ds">' + esc(s.what) + '　' + esc(s.note) + '</div></div></div>';
+  });
+  rh += '<p style="font-size:12px;color:#3E4844;margin-top:10px;background:var(--paper);border-radius:8px;padding:8px 10px">' + esc(rp.rhythm) + '</p></div>';
+  document.getElementById('plan-reading').innerHTML = rh;
+
   document.getElementById('plan-donts').innerHTML = CONTENT.donts.map(x => '<li>' + esc(x) + '</li>').join('');
   document.getElementById('plan-risks').innerHTML = CONTENT.risks.map(r =>
     '<div class="ri"><div class="r">' + esc(r.risk) + '</div>'
@@ -762,7 +828,7 @@ function renderReview() {
     cells += '<div class="cell ' + cls + '" title="' + k + ' · ' + n + ' 项">' + dt.getDate() + '</div>';
   }
   document.getElementById('heat').innerHTML = cells;
-  document.getElementById('heat-note').textContent = '近 35 天：有动作 ' + any + ' 天，其中做满 2 项及以上 ' + full + ' 天。（每日固定动作 3 项，图上数字是日期）';
+  document.getElementById('heat-note').textContent = '近 35 天：有动作 ' + any + ' 天，其中做满 2 项及以上 ' + full + ' 天。（徽标数字是日期；做满 2 项算「全做」，只做一项也算没断）';
 
   // 反馈流
   const notes = allKeys.filter(k => (S.days[k].note || '').trim()).sort().reverse();
