@@ -18,7 +18,7 @@ function load() {
   return { days: {}, goalChecks: {}, opts: [], cfg: { weightStart: 121 } };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
-const DIRNAME = { money: '钱', body: '身心', learn: '学习', kid: '育儿' };
+const DIRNAME = { money: '钱', body: '身心', learn: '学习', kid: '育儿', hobby: '爱好' };
 function day(k) {
   if (!S.days[k]) S.days[k] = { checks: {}, note: '', metrics: {} };
   const d = S.days[k];
