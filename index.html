@@ -78,7 +78,7 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
 
 /* 方向卡 */
 .dir{border-radius:14px;padding:14px 15px;margin:10px 0;border:1px solid var(--line)}
-.dir.green{background:var(--green-bg)} .dir.coral{background:var(--coral-bg)} .dir.amber{background:var(--amber-bg)} .dir.blue{background:#E8F0F7}
+.dir.green{background:var(--green-bg)} .dir.coral{background:var(--coral-bg)} .dir.amber{background:var(--amber-bg)} .dir.blue{background:#E8F0F7} .dir.purple{background:#F0E9F7}
 .dir .tag{font-size:11px;color:var(--soft);letter-spacing:1px;font-weight:600}
 .dir .nm{font-size:16px;font-weight:800;margin:2px 0 8px}
 .dir .ln{font-size:12.5px;color:var(--body);margin:4px 0}
@@ -182,6 +182,7 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
 .gdir.body{background:var(--coral-bg);color:var(--brick)}
 .gdir.learn{background:var(--amber-bg);color:#9A6A1E}
 .gdir.kid{background:#E8F0F7;color:#2B638F}
+.gdir.hobby{background:#F0E9F7;color:#7B4BA8}
 .goal .dev{display:block;font-size:10.5px;margin-top:2px;color:var(--soft)}
 .dev.bad{color:var(--brick)}
 .dev.good{color:var(--ok)}
@@ -259,7 +260,7 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
       <div class="legend" id="trend-legend"></div>
     </div>
 
-    <div class="sechead"><h2>四大方向</h2><span class="tag">对照执行</span></div>
+    <div class="sechead"><h2>五大方向</h2><span class="tag">对照执行</span></div>
     <div id="dir-list"></div>
   </div>
 
@@ -275,6 +276,7 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
           <span class="chip" data-d="body">身心</span>
           <span class="chip" data-d="learn">学习</span>
           <span class="chip" data-d="kid">育儿</span>
+          <span class="chip" data-d="hobby">爱好</span>
         </div>
         <input type="text" id="opt-problem" placeholder="卡在哪 / 发现什么问题（如：本月还没上新）">
         <input type="text" id="opt-cause" placeholder="可能原因（如：选品卡在验证阶段）" style="margin-top:7px">
@@ -345,9 +347,9 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
    未给具体数字/频率的阶段任务，均标注「建议节奏，可按实际调整」，不代编数字。 */
 const CONTENT = {
   title: '小言的 2027 总台',
-  subtitle: '钱 / 身心 / 学习 / 育儿 → 季 / 月 / 周 / 日 → 反馈 → 优化',
+  subtitle: '钱 / 身心 / 学习 / 育儿 / 爱好 → 季 / 月 / 周 / 日 → 反馈 → 优化',
 
-  // 四大方向（按用户正式版顺序）
+  // 五大方向（按用户正式版顺序，爱好为 2027-01-01 新增）
   directions: [
     {
       id: 'money', tag: '方向一 · 钱', name: '创业 + 合伙 + 知识付费', color: 'green',
@@ -372,6 +374,12 @@ const CONTENT = {
       goal: '坚持每天陪儿子学识字和英语，每天记一条成长故事',
       path: '绑定固定时段（如睡前 10 分钟），每天识字 + 英语各来一点；用「小猴子成长记」顺手留痕',
       method: '不打分不考核，只做一项也算没断；内容按孩子状态灵活调整'
+    },
+    {
+      id: 'hobby', tag: '方向五 · 爱好', name: '弹钢琴 · 每周 1 次', color: 'purple',
+      goal: '每周弹钢琴 1 次，并拍视频发布到抖音（与知识付费的抖音视频分开，是给自己的爱好留痕）',
+      path: '暂排周六弹琴 + 拍视频发抖音（建议，可改到任意一天）；不设粉丝/数据 KPI',
+      method: '纯粹为了喜欢和松弛，弹得开心就好；拍下来发抖音是留痕，不追播放量'
     }
   ],
 
@@ -381,29 +389,33 @@ const CONTENT = {
       '钱：每月 1 新品（共 3 个）；每周优化广告+核算利润；公众号每周 2 篇、抖音每周 1 条；梳理合伙目标人选、知识星球筹备',
       '身心：体重稳在 110 斤',
       '学习：读书陪跑器每周 1 本（约 12~13 本）；盘点现有账户/股息池，搭投资系统框架',
-      '育儿：每天陪识字 + 英语、记成长故事'
+      '育儿：每天陪识字 + 英语、记成长故事',
+      '爱好：每周弹钢琴 1 次 + 拍视频发抖音（约 12~13 次）'
     ]},
     { q: 'Q2', title: '推进 + 验证', items: [
       '钱：继续每月 1 新品、内容固定节奏；与潜在合伙人面谈推进；知识星球开张、课程/培训体系出雏形',
       '身心：维持 110 斤',
       '学习：每周 1 本；投资系统补齐记录与再平衡规则',
-      '育儿：每天陪识字 + 英语，用成长书留痕'
+      '育儿：每天陪识字 + 英语，用成长书留痕',
+      '爱好：每周弹琴 1 次 + 发抖音，保持松弛感'
     ]},
     { q: 'Q3', title: '决策 + 成型', items: [
       '钱：合伙做决策（落地或暂缓，先小额项目验证）；知识星球 + 培训体系/课程正式成型',
       '身心：维持 110 斤',
       '学习：每周 1 本；投资系统按规则跑通并季度复盘',
-      '育儿：每天陪识字 + 英语'
+      '育儿：每天陪识字 + 英语',
+      '爱好：每周弹琴 1 次 + 发抖音'
     ]},
     { q: 'Q4', title: '收官 + 复盘', items: [
       '钱：全年 12 个新品收官；知识付费产品（星球+课程）稳定运营；年度复盘',
       '身心：年底仍稳在 110 斤',
       '学习：全年 50+ 本；投资系统年度核算',
-      '育儿：成长书 2027 卷打印成册'
+      '育儿：成长书 2027 卷打印成册',
+      '爱好：每周弹琴 1 次 + 发抖音，年度挑一段最满意的留念'
     ]}
   ],
 
-  // 月度里程碑（每月 4 条，对应四板块；带 metric 的自动算偏离）
+  // 月度里程碑（每月 5 条，对应五板块；带 metric 的自动算偏离）
   months: [1,2,3,4,5,6,7,8,9,10,11,12].map(m => {
     const id = '2027-' + String(m).padStart(2, '0');
     return {
@@ -412,7 +424,8 @@ const CONTENT = {
         { id: 'm' + String(m).padStart(2,'0') + '-new', dir: 'money', text: '本月上架 1 个新品；每周优化 1 次广告 + 核算 1 次利润；公众号 2 篇/周、抖音 1 条/周', metric: 'newProduct', target: 1, dirRule: 'higher' },
         { id: 'm' + String(m).padStart(2,'0') + '-body', dir: 'body', text: '体重维持在 110 斤', metric: 'weight', target: 110, dirRule: 'maintain' },
         { id: 'm' + String(m).padStart(2,'0') + '-learn', dir: 'learn', text: '每周读 1 本书（本月约 4 本）；投资系统按季度推进' },
-        { id: 'm' + String(m).padStart(2,'0') + '-kid', dir: 'kid', text: '每天陪儿子识字 + 英语；记一条成长故事' }
+        { id: 'm' + String(m).padStart(2,'0') + '-kid', dir: 'kid', text: '每天陪儿子识字 + 英语；记一条成长故事' },
+        { id: 'm' + String(m).padStart(2,'0') + '-hobby', dir: 'hobby', text: '每周弹钢琴 1 次并拍视频发抖音（本月约 4 次）' }
       ]
     };
   }),
@@ -422,7 +435,8 @@ const CONTENT = {
     { dir: 'money', text: '周二优化 1 次广告 + 核算 1 次利润（亚马逊工作台）。内容固定排期：公众号每周 2 篇（周一写→周二定时发、周三写→周四定时发）；抖音每周 1 条（周三外出拍摄→周四剪好发布）' },
     { dir: 'body', text: '在「慢慢瘦 / 轻盈日记」里做运动+饮食，每天保底饭后走 10 分钟；每周固定看一次体重趋势，±2 斤内算稳' },
     { dir: 'learn', text: '每周读 1 本书：用「读书陪跑器」走「读完→实践→复习」；投资系统按既定规则维护' },
-    { dir: 'kid', text: '每天陪儿子识字 + 英语，顺手记一条成长故事；固定时段绑定，只做一项也算没断' }
+    { dir: 'kid', text: '每天陪儿子识字 + 英语，顺手记一条成长故事；固定时段绑定，只做一项也算没断' },
+    { dir: 'hobby', text: '每周弹钢琴 1 次（暂排周六，可改），拍一段视频发抖音；与知识付费抖音视频分开，纯为喜欢、不追播放' }
   ],
 
   // 每日动作（每天出现）
@@ -443,7 +457,8 @@ const CONTENT = {
     { id: 'gzh-write2', name: '写公众号文章 ②', desc: '本周第 2 篇：写好，准备周四定时发布', tool: '公众号 / 写作台', days: [3] },
     { id: 'douyin-shoot', name: '抖音外出拍摄', desc: '出去拍本周抖音视频素材', tool: '手机 / 拍摄', days: [3] },
     { id: 'gzh-pub2', name: '公众号 ② 定时发布', desc: '第 2 篇设置定时发布', tool: '公众号', days: [4] },
-    { id: 'douyin-pub', name: '抖音剪辑 + 发布', desc: '把周三拍的素材剪好并发布', tool: '抖音', days: [4] },
+    { id: 'douyin-pub', name: '抖音剪辑 + 发布', desc: '把周三拍的知识付费素材剪好并发布', tool: '抖音', days: [4] },
+    { id: 'piano', name: '弹钢琴 + 拍视频发抖音', desc: '本周弹琴 1 次，拍一段发抖音（爱好线，与知识付费抖音分开）', tool: '钢琴 / 抖音', days: [6] },
     { id: 'book', name: '读完本周 1 本书', desc: '用读书陪跑器走完读完→实践→复习', tool: '读书陪跑器', days: [0] },
     { id: 'review', name: '10 分钟周复盘', desc: '看进度、找卡点、记一条优化', tool: '本总台「优化」', days: [0] }
   ],
@@ -481,7 +496,7 @@ const CONTENT = {
   ending: [
     '一个个新品上，一周一周账算清',
     '陪伴和读书，是复利最高的两件事',
-    '多来几个三分钟——落在钱、身心、学习、育儿这四条线上'
+    '多来几个三分钟——落在钱、身心、学习、育儿、爱好这五条线上'
   ]
 };
 
@@ -507,7 +522,7 @@ function load() {
   return { days: {}, goalChecks: {}, opts: [], cfg: { weightStart: 121 } };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
-const DIRNAME = { money: '钱', body: '身心', learn: '学习', kid: '育儿' };
+const DIRNAME = { money: '钱', body: '身心', learn: '学习', kid: '育儿', hobby: '爱好' };
 function day(k) {
   if (!S.days[k]) S.days[k] = { checks: {}, note: '', metrics: {} };
   const d = S.days[k];
