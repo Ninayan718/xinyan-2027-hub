@@ -65,7 +65,7 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
 
 /* 方向卡 */
 .dir{border-radius:14px;padding:14px 15px;margin:10px 0;border:1px solid var(--line)}
-.dir.green{background:var(--green-bg)} .dir.coral{background:var(--coral-bg)} .dir.amber{background:var(--amber-bg)} .dir.blue{background:#E8F0F7}
+.dir.green{background:var(--green-bg)} .dir.coral{background:var(--coral-bg)} .dir.amber{background:var(--amber-bg)} .dir.blue{background:#E8F0F7} .dir.purple{background:#F0E9F7}
 .dir .tag{font-size:11px;color:var(--soft);letter-spacing:1px;font-weight:600}
 .dir .nm{font-size:16px;font-weight:800;margin:2px 0 8px}
 .dir .ln{font-size:12.5px;color:var(--body);margin:4px 0}
@@ -169,6 +169,7 @@ textarea{resize:vertical;min-height:66px;line-height:1.6}
 .gdir.body{background:var(--coral-bg);color:var(--brick)}
 .gdir.learn{background:var(--amber-bg);color:#9A6A1E}
 .gdir.kid{background:#E8F0F7;color:#2B638F}
+.gdir.hobby{background:#F0E9F7;color:#7B4BA8}
 .goal .dev{display:block;font-size:10.5px;margin-top:2px;color:var(--soft)}
 .dev.bad{color:var(--brick)}
 .dev.good{color:var(--ok)}
